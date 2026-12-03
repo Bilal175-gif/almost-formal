@@ -20,7 +20,7 @@ type ProductList = {
 export function ProductCard({
   product: p,
   index = 0,
-  eagerImage = index < 4,
+  eagerImage = index < 2,
 }: {
   product: Product;
   index?: number;
@@ -39,11 +39,12 @@ export function ProductCard({
           <Link href={`/product/${p.slug}`}>
             <img
               src={productImageUrl(imageUrl, 640)}
-              srcSet={productImageSrcSet(imageUrl, [320, 640, 960])}
+              srcSet={productImageSrcSet(imageUrl, [240, 400, 640, 800])}
               onError={useUnavailableImage}
-              sizes="(max-width: 600px) 50vw, (max-width: 1000px) 33vw, 25vw"
+              sizes="(max-width: 600px) calc(50vw - 24px), (max-width: 850px) calc(50vw - 40px), (max-width: 1200px) 30vw, 380px"
               alt={p.images[0]?.alt || p.title}
               loading={eagerImage ? "eager" : "lazy"}
+              decoding="async"
               width={384}
               height={512}
             />
