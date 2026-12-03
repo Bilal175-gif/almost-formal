@@ -10,7 +10,6 @@ import {
   Home,
   Heart,
   UserRound,
-  MessageCircle,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/api";
@@ -133,7 +132,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
       <a className="whatsapp-contact" href="https://wa.me/923208893136?text=Hi%20Almost%20Formal%2C%20I%20have%20a%20question%20about%20your%20products." target="_blank" rel="noopener noreferrer" aria-label="Chat with Almost Formal on WhatsApp">
-        <MessageCircle size={23} aria-hidden="true" />
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.2 11.5a8.2 8.2 0 0 1-12.1 7.2L3.6 20l1.3-4.4A8.2 8.2 0 1 1 20.2 11.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M8.2 7.7c-.3 0-.6.1-.8.4-.3.4-.7 1-.7 1.7 0 .8.7 1.7.8 1.8.1.1 1.4 2.3 3.4 3.2 1.7.8 2.1.7 2.5.7.4 0 1.2-.5 1.4-1 .2-.4.2-.8.1-.9-.1-.1-.4-.2-.9-.5s-1-.5-1.2-.6c-.2 0-.3 0-.5.2l-.6.7c-.2.2-.3.2-.6.1-.4-.2-1.4-.5-2.2-1.5-.6-.7-.9-1.2-1.1-1.6-.1-.3 0-.4.2-.6l.5-.6c.1-.2.2-.3.1-.5l-.6-1.5c-.1-.3-.3-.4-.5-.4Z" fill="currentColor" />
+        </svg>
         <span>Chat on WhatsApp</span>
       </a>
       <nav className="mobile-bottom" aria-label="Mobile navigation">
