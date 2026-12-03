@@ -18,13 +18,13 @@ export async function catalog(page = 1, limit = 12, inStock = false): Promise<Pr
 
 export async function featuredCatalog(): Promise<ProductList | null> {
   try {
-    const response = await serverApi(`/products?featured=true&limit=3`, {
+    const response = await serverApi(`/products?limit=6&inStock=true`, {
       next: { revalidate: 30 },
       signal: AbortSignal.timeout(5000),
     });
-    return response.ok ? (await response.json()) as ProductList : { ...featuredFallback, products: featuredFallback.products.slice(0, 3) } as ProductList;
+    return response.ok ? (await response.json()) as ProductList : featuredFallback as ProductList;
   } catch {
-    return { ...featuredFallback, products: featuredFallback.products.slice(0, 3) } as ProductList;
+    return featuredFallback as ProductList;
   }
 }
 
