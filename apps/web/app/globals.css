@@ -803,6 +803,9 @@ textarea {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 23px;
 }
+@media (min-width: 601px) {
+  .featured .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .product-card {
   border: 1px solid #d7c9af;
   border-radius: 9px;

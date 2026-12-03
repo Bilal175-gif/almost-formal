@@ -140,7 +140,7 @@ export function ProductSkeletons() {
 export function Featured({ initial }: { initial?: ProductList }) {
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ["featured"],
-    queryFn: () => api<ProductList>("/products?featured=true&limit=4"),
+    queryFn: () => api<ProductList>("/products?featured=true&limit=3"),
     initialData: initial,
     initialDataUpdatedAt: 0,
     staleTime: 300000,
@@ -165,7 +165,7 @@ export function Featured({ initial }: { initial?: ProductList }) {
         <ErrorBox message={error.message} retry={() => void refetch()} />
       ) : (
         <div className="product-grid">
-          {data?.products.map((p, i) => (
+          {data?.products.slice(0, 3).map((p, i) => (
             <ProductCard
               key={p.id}
               product={p}
