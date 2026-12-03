@@ -10,6 +10,7 @@ import {
   Home,
   Heart,
   UserRound,
+  MessageCircle,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/api";
@@ -131,6 +132,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
       </div>
+      <a className="whatsapp-contact" href="https://wa.me/923208893136?text=Hi%20Almost%20Formal%2C%20I%20have%20a%20question%20about%20your%20products." target="_blank" rel="noopener noreferrer" aria-label="Chat with Almost Formal on WhatsApp">
+        <MessageCircle size={23} aria-hidden="true" />
+        <span>Chat on WhatsApp</span>
+      </a>
       <nav className="mobile-bottom" aria-label="Mobile navigation">
         <Link className={pathname === "/" ? "active" : ""} href="/">
           <Home size={21} />

@@ -12,6 +12,9 @@ import {
   ArrowLeft,
   Plus,
   Package,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { productImageUrl, productImageSrcSet, useUnavailableImage } from "@/lib/cloudinary-image";
@@ -24,6 +27,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
   const s = useStore();
   const router = useRouter();
   const [selected, setSelected] = useState(0);
+  const [quantity, setQuantity] = useState(1);
   const {
     data: p,
     error,
@@ -68,6 +72,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
       </nav>
       <div className="product-detail">
         <div className="product-gallery">
+          <div className="product-mobile-badge">{p.stock > 0 ? p.stock === 1 ? "Only one available" : `${p.stock} available` : "Sold out"}</div>
           <div className="thumbnails">
             {p.images.map((img, i) => (
               <button
@@ -111,6 +116,11 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
                 <ArrowDoodle />
               </div>
             )}
+            {p.images.length > 1 && <div className="gallery-controls">
+              <button aria-label="Previous photo" onClick={() => setSelected((selected - 1 + p.images.length) % p.images.length)}><ChevronLeft /></button>
+              <span>{p.images.map((image, i) => <button key={image.id} className={selected === i ? "active" : ""} aria-label={`View photo ${i + 1}`} aria-pressed={selected === i} onClick={() => setSelected(i)} />)}</span>
+              <button aria-label="Next photo" onClick={() => setSelected((selected + 1) % p.images.length)}><ChevronRight /></button>
+            </div>}
           </div>
         </div>
         <div className="product-detail-copy">
@@ -118,6 +128,8 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
           <h1>{p.title}</h1>
           {p.stock === 0 && <span className="detail-sold-label">Sold</span>}
           <p className="product-price">{p.discountPercent > 0 && <><del>{money(p.price)}</del> <span>{p.discountPercent}% off</span> </>}{money(salePrice(p))}</p>
+          {p.discountPercent > 0 && <div className="product-sale-strip"><strong>{p.discountPercent}% OFF</strong><span>Special price on this find</span></div>}
+          {p.stock > 0 && <div className="product-quantity"><span>Quantity</span><button aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity(Math.max(1, quantity - 1))}><Minus size={15} /></button><strong>{Math.min(quantity, p.stock)}</strong><button aria-label="Increase quantity" disabled={quantity >= p.stock} onClick={() => setQuantity(Math.min(p.stock, quantity + 1))}><Plus size={15} /></button></div>}
           <div className="tags">
             <span>Curated find</span>
             <span>{p.condition} Condition</span>
@@ -169,7 +181,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
             <button
               className="button full"
               disabled={p.stock < 1}
-              onClick={() => s.add(p)}
+              onClick={() => { for (let i = 0; i < Math.min(quantity, p.stock); i++) s.add(p); }}
             >
               {p.stock ? "Add to Bag" : "Sold"}
               {p.stock > 0 && <Plus size={20} />}
@@ -178,7 +190,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
               className="button outline full"
               disabled={p.stock < 1}
               onClick={() => {
-                s.add(p);
+                for (let i = 0; i < Math.min(quantity, p.stock); i++) s.add(p);
                 s.setCart(false);
                 router.push("/checkout");
               }}
