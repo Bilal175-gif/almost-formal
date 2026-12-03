@@ -1,4 +1,4 @@
-import { checkoutSchema } from "../../../packages/shared/index";
+import { checkoutSchema, salePrice } from "../../../packages/shared/index";
 import { all, ApiError, first, id, json, sha256, statement, type D1Database } from "./db";
 
 export type OrderRow = Record<string, unknown> & {
@@ -51,7 +51,7 @@ export async function createOrder(
     const product = products.find((entry) => entry.id === item.productId);
     if (!product || product.archived || product.stock < item.quantity)
       throw new ApiError(409, "A product in your bag is no longer available.");
-    const finalPrice = Math.round(product.price * (100 - product.discountPercent) / 100);
+    const finalPrice = salePrice(product);
     subtotal += finalPrice * item.quantity;
   }
   const total = subtotal + settings.shipping;
@@ -66,7 +66,7 @@ export async function createOrder(
   ];
   for (const item of data.items) {
     const product = products.find((entry) => entry.id === item.productId)!;
-    stmts.push(statement(db, 'INSERT INTO "OrderItem" ("id", "orderId", "productId", "title", "sku", "price", "image", "quantity") VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id(), orderId, product.id, product.title, product.sku, Math.round(product.price * (100 - product.discountPercent) / 100), images.find((image) => image.productId === product.id)?.url || "", item.quantity));
+    stmts.push(statement(db, 'INSERT INTO "OrderItem" ("id", "orderId", "productId", "title", "sku", "price", "image", "quantity") VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id(), orderId, product.id, product.title, product.sku, salePrice(product), images.find((image) => image.productId === product.id)?.url || "", item.quantity));
     stmts.push(statement(db, 'INSERT INTO "InventoryMovement" ("id", "productId", "delta", "reason", "orderId", "createdAt") VALUES (?, ?, ?, ?, ?, ?)', id(), product.id, -item.quantity, "Order placed", orderId, now));
   }
   stmts.push(statement(db, 'INSERT INTO "Payment" ("id", "orderId", "method", "status", "amount") VALUES (?, ?, ?, ?, ?)', id(), orderId, "cod", "pending", total));

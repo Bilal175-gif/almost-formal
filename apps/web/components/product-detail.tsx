@@ -40,7 +40,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
   });
   const { data: related } = useQuery({
     queryKey: ["related"],
-    queryFn: () => api<{ products: Product[] }>("/products?limit=5"),
+    queryFn: () => api<{ products: Product[] }>("/products?limit=8&inStock=true"),
   });
   if (isPending)
     return (
@@ -245,7 +245,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
           <h2>More stories worth wearing.</h2>
           <div className="product-grid">
             {related.products
-              .filter((x) => x.id !== p.id)
+              .filter((x) => x.id !== p.id && x.stock > 0)
               .slice(0, 4)
               .map((product, i) => (
                 <ProductCard key={product.id} product={product} index={i} />

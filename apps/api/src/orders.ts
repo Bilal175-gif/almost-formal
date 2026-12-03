@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Prisma } from "@prisma/client";
-import { checkoutSchema } from "../../../packages/shared/index.js";
+import { checkoutSchema, salePrice } from "../../../packages/shared/index.js";
 import { db } from "./db.js";
 export class HttpError extends Error {
   constructor(
@@ -73,7 +73,7 @@ export async function createOrder(
             409,
             `${product.title} has already found a new home. Remove it from your bag to continue.`,
           );
-        const finalPrice = Math.round(product.price * (100 - product.discountPercent) / 100);
+        const finalPrice = salePrice(product);
         subtotal += finalPrice * item.quantity;
         snapshots.push({
           productId: product.id,

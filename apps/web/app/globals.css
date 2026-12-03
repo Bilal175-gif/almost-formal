@@ -2005,6 +2005,10 @@ dialog:not([open]) {
 }
 .whatsapp-contact:hover { background: #1fbd59; transform: translateY(-2px); }
 .product-mobile-badge { display: none; }
+.home-search-heading { padding: 18px 30px 8px; }
+.home-search-heading h1 { font-size: clamp(28px, 4vw, 46px); color: var(--forest); }
+.home-search-heading p { margin: 8px 0; }
+.home-search-heading a { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--forest); text-decoration: underline; text-underline-offset: 4px; }
 .gallery-controls { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 9px 13px; background: linear-gradient(transparent, #0002); }
 .gallery-controls > button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #fffc; }
 .gallery-controls > span { display: flex; gap: 6px; }
@@ -2971,6 +2975,9 @@ td select {
   }
 }
 @media (max-width: 600px) {
+  .home-search-heading { padding: 8px 17px 13px; }
+  .home-search-heading h1 { font-size: 25px; line-height: 1.12; }
+  .home-search-heading p { font-size: 12px; }
   body:has(.product-page) .header { height: 68px; background: #080808; color: white; }
   body:has(.product-page) .header .brand img { width: 58px; height: 58px; }
   body:has(.product-page) .header .bag-button { color: white; }

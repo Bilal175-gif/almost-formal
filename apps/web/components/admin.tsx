@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, LogOut, Upload, Trash2, Save } from "lucide-react";
 import { api, ApiError, type Settings } from "@/lib/api";
 import { useStore } from "@/lib/store";
-import { type Product, money } from "../../../packages/shared";
+import { type Product, money, salePrice } from "../../../packages/shared";
 import type { Order } from "./checkout";
 import { ErrorBox, Modal } from "./ui";
 type Session = { name: string; email: string; csrfToken: string };
@@ -389,7 +389,7 @@ export function Admin() {
                         <br />
                         {p.sku}
                       </td>
-                      <td>{p.discountPercent > 0 ? <><del>{money(p.price)}</del> {money(Math.round(p.price * (100 - p.discountPercent) / 100))} ({p.discountPercent}% off)</> : money(p.price)}</td>
+                      <td>{p.discountPercent > 0 ? <><del>{money(p.price)}</del> {money(salePrice(p))} ({p.discountPercent}% off)</> : money(p.price)}</td>
                       <td><input type="checkbox" aria-label={`Mark ${p.title} sold`} checked={p.stock === 0} disabled={busy} onChange={(e) => void mutate(`/admin/products/${p.id}`, "PATCH", { stock: e.target.checked ? 0 : 1 })} /></td>
                       <td>
                         {p.archived

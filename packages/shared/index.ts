@@ -50,5 +50,8 @@ export type Product = {
 export const money = (minor: number) =>
   `Rs. ${Math.round(minor / 100).toLocaleString("en-PK")}`;
 
-export const salePrice = (product: Pick<Product, "price" | "discountPercent">) =>
-  Math.round(product.price * (100 - (product.discountPercent || 0)) / 100);
+export const salePrice = (product: Pick<Product, "price" | "discountPercent">) => {
+  const discount = product.discountPercent;
+  if (!Number.isInteger(discount) || discount < 0 || discount > 99) return product.price;
+  return Math.round(product.price * (100 - discount) / 100);
+};

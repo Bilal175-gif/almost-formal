@@ -185,6 +185,7 @@ export default function HomePage({ featured }: { featured?: { products: Product[
   return (
     <>
       <MobileDiscovery />
+      <div className="home-search-heading paper"><h1>One-of-one patterned neckties in Pakistan</h1><p>Handpicked ties with character. Find the one that feels like you.</p><Link href="/shop">Shop all ties <ArrowRight size={16} /></Link></div>
       <Featured initial={featured} />
       <StoryBlock />
       <div className="bottom-collage">

@@ -292,7 +292,7 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
               <span>{wishlist ? products.length : data?.total} finds</span>
               {data && data.pages > 1 && (
                 <div>
-                  {page === 1 ? <span className="page-button disabled">Previous</span> : <Link className="page-button" href={`/shop?page=${page - 1}`} onClick={() => setPage(page - 1)}>Previous</Link>}
+                  {page === 1 ? <span className="page-button disabled">Previous</span> : <Link className="page-button" href={page === 2 ? "/shop" : `/shop?page=${page - 1}`} onClick={() => setPage(page - 1)}>Previous</Link>}
                   <span>
                     {page} / {data.pages}
                   </span>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Collection, ProductSkeletons } from "@/components/products";
 import { catalog } from "@/lib/catalog-server";
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const params = await searchParams;
   const page = Number(params.page || 1);
@@ -15,6 +16,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 export default async function Shop({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
+  if (params.page === "1" && Object.keys(params).length === 1) permanentRedirect("/shop");
   const page = Math.max(1, Number(params.page || 1) || 1);
   const initial = await catalog(page, 12, true);
   return (
