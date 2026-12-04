@@ -804,7 +804,10 @@ textarea {
   gap: 23px;
 }
 @media (min-width: 601px) {
-  .featured .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1260px; margin-inline: auto; }
+  .featured .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1500px; margin-inline: auto; }
+}
+@media (min-width: 601px) and (max-width: 1099px) {
+  .featured .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .product-card {
   border: 1px solid #d7c9af;

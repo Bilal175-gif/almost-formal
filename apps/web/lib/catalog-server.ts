@@ -18,7 +18,7 @@ export async function catalog(page = 1, limit = 12, inStock = false): Promise<Pr
 
 export async function featuredCatalog(): Promise<ProductList | null> {
   try {
-    const response = await serverApi(`/products?limit=6&inStock=true`, {
+    const response = await serverApi(`/products?limit=12&inStock=true`, {
       next: { revalidate: 30 },
       signal: AbortSignal.timeout(5000),
     });
