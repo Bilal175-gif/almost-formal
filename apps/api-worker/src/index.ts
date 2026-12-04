@@ -5,7 +5,7 @@ import { login, logout, me, requireAdmin } from "./auth";
 import { createOrder, getOrder } from "./orders";
 import { uploadImage } from "./media";
 import { sendContactNotification, sendOrderCreated, sendOrderStatus } from "./email";
-import { adminOrders, adminProducts, createCategory, createProduct, customers, dashboard, inventory, messages, removeProduct, updateOrderStatus, updateProduct, updateSettings, type ExecutionContextLike } from "./admin";
+import { adminOrders, adminProducts, createCategory, createProduct, customers, dashboard, inventory, markOnlinePaymentReceived, messages, removeProduct, updateOrderStatus, updateProduct, updateSettings, type ExecutionContextLike } from "./admin";
 import { post, posts, savePost } from "./editorial";
 
 async function limit(env: Env, request: Request, key: string, max: number, windowMs: number) {
@@ -83,6 +83,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContextLike) {
     if (adminProduct && method === "DELETE") return removeProduct(db, env, admin.adminId, adminProduct[1], ctx);
     if (path === "/api/admin/categories" && method === "POST") return createCategory(db, await parseJson(request));
     if (path === "/api/admin/orders" && method === "GET") return adminOrders(db);
+    const paymentMatch = /^\/api\/admin\/orders\/([^/]+)\/payment$/.exec(path);
+    if (paymentMatch && method === "PATCH") return markOnlinePaymentReceived(db, admin.adminId, paymentMatch[1]);
     const statusMatch = /^\/api\/admin\/orders\/([^/]+)\/status$/.exec(path);
     if (statusMatch && method === "PATCH") return updateOrderStatus(db, admin.adminId, statusMatch[1], await parseJson(request), (order) => {
       if (["shipped", "delivered", "cancelled"].includes(order.status)) {

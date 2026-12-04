@@ -111,7 +111,7 @@ export function CartContents({ drawer = false }: { drawer?: boolean }) {
             Proceed to Checkout <ArrowRight size={19} />
           </Link>
           <p className="tiny center">
-            Cash on delivery · Carefully packed with love
+            Cash on delivery or online payment after order
           </p>
           {drawer && (
             <Link

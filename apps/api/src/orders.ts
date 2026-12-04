@@ -45,7 +45,7 @@ export async function createOrder(
       const settings = await tx.storeSettings.findUniqueOrThrow({
         where: { id: "store" },
       });
-      if (!settings.codEnabled)
+      if (data.paymentMethod === "cod" && !settings.codEnabled)
         throw new HttpError(400, "Cash on delivery is currently unavailable.");
       const products = await tx.product.findMany({
         where: { id: { in: ids }, archived: false },
@@ -97,7 +97,7 @@ export async function createOrder(
           note: data.note || "",
           address: { create: data.address },
           items: { create: snapshots },
-          payment: { create: { method: "cod", amount: total } },
+          payment: { create: { method: data.paymentMethod, amount: total } },
           shipment: { create: {} },
         },
         include: orderInclude,
@@ -135,7 +135,7 @@ export async function updateOrderStatus(
   return db.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
       where: { id },
-      include: { items: true },
+      include: { items: true, payment: true },
     });
     if (!order) throw new HttpError(404, "Order not found.");
     if (order.status === status) return order;
@@ -146,6 +146,8 @@ export async function updateOrderStatus(
         400,
         "A tracking number is required before shipping.",
       );
+    if (status === "shipped" && order.payment?.method === "manual_online" && order.payment.status !== "collected")
+      throw new HttpError(409, "Confirm online payment before shipping this order.");
     // PostgreSQL permits concurrent transactions: claim this transition before
     // restoring stock, collecting COD or writing an audit record.
     const claimed = await tx.order.updateMany({
@@ -171,16 +173,13 @@ export async function updateOrderStatus(
     await tx.auditLog.create({
       data: { adminId, action: `order.${status}`, target: id },
     });
-    if (status === "delivered")
+    if (status === "delivered" && (await tx.payment.findUnique({ where: { orderId: id } }))?.method === "cod")
       await tx.payment.update({
         where: { orderId: id },
         data: { status: "collected" },
       });
     if (status === "cancelled")
-      await tx.payment.update({
-        where: { orderId: id },
-        data: { status: "cancelled" },
-      });
+      await tx.payment.updateMany({ where: { orderId: id, status: "pending" }, data: { status: "cancelled" } });
     return tx.order.update({
       where: { id },
       data: {
@@ -191,5 +190,18 @@ export async function updateOrderStatus(
       },
       include: orderInclude,
     });
+  });
+}
+export async function markOnlinePaymentReceived(id: string, adminId: string) {
+  return db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id }, include: orderInclude });
+    if (!order) throw new HttpError(404, "Order not found.");
+    if (order.status === "cancelled" || order.payment?.method !== "manual_online")
+      throw new HttpError(409, "This order cannot receive an online payment update.");
+    if (order.payment.status === "collected") return order;
+    const claimed = await tx.payment.updateMany({ where: { orderId: id, method: "manual_online", status: "pending" }, data: { status: "collected" } });
+    if (claimed.count !== 1) throw new HttpError(409, "Payment status changed. Refresh and retry.");
+    await tx.auditLog.create({ data: { adminId, action: "payment.collected", target: id } });
+    return tx.order.findUniqueOrThrow({ where: { id }, include: orderInclude });
   });
 }

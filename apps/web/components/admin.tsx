@@ -368,30 +368,27 @@ export function Admin() {
               <table className="admin-products-table">
                 <thead>
                   <tr>
-                    <th><input type="checkbox" aria-label="Select all visible products" checked={!!products.data?.filter((p) => showArchived || !p.archived).length && products.data.filter((p) => showArchived || !p.archived).every((p) => selectedIds.includes(p.id))} onChange={(e) => setSelectedIds(e.target.checked ? products.data?.filter((p) => showArchived || !p.archived).map((p) => p.id) || [] : [])} /></th>
-                    <th>Photo</th>
+                    <th><label className="admin-checkbox-label"><input type="checkbox" aria-label="Select all visible products" checked={!!products.data?.filter((p) => showArchived || !p.archived).length && products.data.filter((p) => showArchived || !p.archived).every((p) => selectedIds.includes(p.id))} onChange={(e) => setSelectedIds(e.target.checked ? products.data?.filter((p) => showArchived || !p.archived).map((p) => p.id) || [] : [])} /> Select all</label></th>
                     <th>Product</th>
                     <th>Price</th>
                     <th>Sold</th>
                     <th>Visibility</th>
                     <th>Actions</th>
+                    <th>Photo</th>
                   </tr>
                 </thead>
                 <tbody>
                   {products.data?.filter((p) => showArchived || !p.archived).map((p) => (
                     <tr key={p.id}>
-                      <td><input type="checkbox" aria-label={`Select ${p.title}`} checked={selectedIds.includes(p.id)} onChange={(e) => setSelectedIds(e.target.checked ? [...selectedIds, p.id] : selectedIds.filter((id) => id !== p.id))} /></td>
-                      <td>
-                        <button type="button" className="admin-product-photo" onClick={() => openProductEditor(p)} aria-label={`Edit ${p.title}`}><img src={p.images[0]?.url || "/images/photo-unavailable.svg"} alt="" onError={(event) => { event.currentTarget.src = "/images/photo-unavailable.svg"; }} /></button>
-                      </td>
-                      <td>
+                      <td className="admin-product-select"><label className="admin-checkbox-label"><input type="checkbox" aria-label={`Select ${p.title}`} checked={selectedIds.includes(p.id)} onChange={(e) => setSelectedIds(e.target.checked ? [...selectedIds, p.id] : selectedIds.filter((id) => id !== p.id))} /> Select for discount</label></td>
+                      <td className="admin-product-name">
                         <button type="button" className="admin-product-title" onClick={() => openProductEditor(p)}>{p.title}</button>
                         <br />
                         {p.sku}
                       </td>
-                      <td>{p.discountPercent > 0 ? <><del>{money(p.price)}</del> {money(salePrice(p))} ({p.discountPercent}% off)</> : money(p.price)}</td>
-                      <td><input type="checkbox" aria-label={`Mark ${p.title} sold`} checked={p.stock === 0} disabled={busy} onChange={(e) => void mutate(`/admin/products/${p.id}`, "PATCH", { stock: e.target.checked ? 0 : 1 })} /></td>
-                      <td>
+                      <td className="admin-product-price">{p.discountPercent > 0 ? <><del>{money(p.price)}</del> {money(salePrice(p))} ({p.discountPercent}% off)</> : money(p.price)}</td>
+                      <td className="admin-product-sold"><label className="admin-checkbox-label"><input type="checkbox" aria-label={`Mark ${p.title} sold`} checked={p.stock === 0} disabled={busy} onChange={(e) => void mutate(`/admin/products/${p.id}`, "PATCH", { stock: e.target.checked ? 0 : 1 })} /> Sold</label></td>
+                      <td className="admin-product-visibility">
                         {p.archived
                           ? "Archived"
                           : p.stock
@@ -399,7 +396,7 @@ export function Admin() {
                             : "Sold"}
                         {p.featured ? " · Featured" : ""}
                       </td>
-                      <td>
+                      <td className="admin-product-actions">
                         <button
                           className="button admin-edit-product"
                           onClick={() => openProductEditor(p)}
@@ -426,6 +423,9 @@ export function Admin() {
                         >
                           Delete
                         </button>
+                      </td>
+                      <td className="admin-product-preview">
+                        <button type="button" className="admin-product-photo" onClick={() => openProductEditor(p)} aria-label={`Edit ${p.title}`}><img src={p.images[0]?.url || "/images/photo-unavailable.svg"} alt="" onError={(event) => { event.currentTarget.src = "/images/photo-unavailable.svg"; }} /></button>
                       </td>
                     </tr>
                   ))}
@@ -482,6 +482,7 @@ export function Admin() {
                 key={o.id}
                 order={o}
                 busy={busy}
+                markPaid={async () => { await mutate(`/admin/orders/${o.id}/payment`, "PATCH"); }}
                 update={async (status, trackingNumber, carrier) => {
                   await mutate(`/admin/orders/${o.id}/status`, "PATCH", {
                     status,
@@ -762,9 +763,11 @@ function AdminOrder({
   order: o,
   busy,
   update,
+  markPaid,
 }: {
   order: Order;
   busy: boolean;
+  markPaid: () => Promise<void>;
   update: (
     status: string,
     tracking?: string,
@@ -796,7 +799,7 @@ function AdminOrder({
       </p>
       <p>{o.items.map((i) => `${i.title} × ${i.quantity}`).join(" · ")}</p>
       {o.note && <p>Note: {o.note}</p>}
-      <p>Cash on delivery · {o.payment?.status}</p>
+      <p>{o.payment?.method === "manual_online" ? "Online bank transfer or wallet" : "Cash on delivery"} · {o.payment?.status}</p>
       {o.status === "packed" && (
         <div className="form-row">
           <input
@@ -819,6 +822,9 @@ function AdminOrder({
         </p>
       )}
       <div className="admin-order-actions">
+        {o.payment?.method === "manual_online" && o.payment.status === "pending" && o.status !== "cancelled" && (
+          <button className="button outline" disabled={busy} onClick={() => void markPaid()}>Mark online payment received</button>
+        )}
         {next[o.status] && (
           <button
             className="button"

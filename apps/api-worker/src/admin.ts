@@ -133,6 +133,8 @@ export async function updateOrderStatus(
   if (order.status === data.status) return json(await orderDetails(db, order));
   if (!transitions[order.status]?.includes(data.status)) throw new ApiError(409, `Cannot change ${order.status} to ${data.status}.`);
   if (data.status === "shipped" && !data.trackingNumber) throw new ApiError(400, "A tracking number is required before shipping.");
+  const payment = await first<{ method: string; status: string }>(db, 'SELECT "method", "status" FROM "Payment" WHERE "orderId" = ?', orderId);
+  if (data.status === "shipped" && payment?.method === "manual_online" && payment.status !== "collected") throw new ApiError(409, "Confirm online payment before shipping this order.");
   const now = new Date().toISOString();
   const statusChangeId = id();
   const changedOrder = 'EXISTS (SELECT 1 FROM "Order" WHERE "id" = ? AND "statusChangeId" = ?)';
@@ -141,7 +143,8 @@ export async function updateOrderStatus(
     statement(db, `INSERT INTO "AuditLog" ("id", "adminId", "action", "target", "createdAt") SELECT ?, ?, ?, ?, ? WHERE ${changedOrder}`, id(), adminId, `order.${data.status}`, orderId, now, orderId, statusChangeId),
   ];
   if (data.trackingNumber) stmts.push(statement(db, `UPDATE "Shipment" SET "trackingNumber" = ?, "carrier" = ? WHERE "orderId" = ? AND ${changedOrder}`, data.trackingNumber, data.carrier || null, orderId, orderId, statusChangeId));
-  if (data.status === "delivered" || data.status === "cancelled") stmts.push(statement(db, `UPDATE "Payment" SET "status" = ? WHERE "orderId" = ? AND ${changedOrder}`, data.status === "delivered" ? "collected" : "cancelled", orderId, orderId, statusChangeId));
+  if (data.status === "delivered" && payment?.method === "cod") stmts.push(statement(db, `UPDATE "Payment" SET "status" = 'collected' WHERE "orderId" = ? AND ${changedOrder}`, orderId, orderId, statusChangeId));
+  if (data.status === "cancelled") stmts.push(statement(db, `UPDATE "Payment" SET "status" = 'cancelled' WHERE "orderId" = ? AND "status" = 'pending' AND ${changedOrder}`, orderId, orderId, statusChangeId));
   if (data.status === "cancelled") {
     const items = await all<{ productId: string; quantity: number }>(db, 'SELECT "productId", "quantity" FROM "OrderItem" WHERE "orderId" = ?', orderId);
     for (const item of items) stmts.push(statement(db, `INSERT INTO "InventoryMovement" ("id", "productId", "delta", "reason", "orderId", "createdAt") SELECT ?, ?, ?, ?, ?, ? WHERE ${changedOrder}`, id(), item.productId, item.quantity, "Order cancelled", orderId, now, orderId, statusChangeId));
@@ -154,6 +157,18 @@ export async function updateOrderStatus(
   const details = await orderDetails(db, updated);
   onUpdated?.(details);
   return json(details);
+}
+
+export async function markOnlinePaymentReceived(db: D1Database, adminId: string, orderId: string) {
+  const order = await first<OrderRow>(db, 'SELECT * FROM "Order" WHERE "id" = ?', orderId);
+  if (!order) throw new ApiError(404, "Order not found.");
+  const payment = await first<{ method: string; status: string }>(db, 'SELECT "method", "status" FROM "Payment" WHERE "orderId" = ?', orderId);
+  if (payment?.method !== "manual_online" || order.status === "cancelled") throw new ApiError(409, "This order cannot receive an online payment update.");
+  if (payment.status === "collected") return json(await orderDetails(db, order));
+  const changed = await run(db, 'UPDATE "Payment" SET "status" = ? WHERE "orderId" = ? AND "method" = ? AND "status" = ?', "collected", orderId, "manual_online", "pending");
+  if (changed.meta?.changes !== 1) throw new ApiError(409, "Payment status changed. Refresh and retry.");
+  await run(db, 'INSERT INTO "AuditLog" ("id", "adminId", "action", "target", "createdAt") VALUES (?, ?, ?, ?, ?)', id(), adminId, "payment.collected", orderId, new Date().toISOString());
+  return json(await orderDetails(db, order));
 }
 
 export async function inventory(db: D1Database) {

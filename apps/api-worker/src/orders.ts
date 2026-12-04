@@ -14,6 +14,7 @@ type Item = { productId: string; quantity: number };
 export type OrderDetails = OrderRow & {
   items: Array<{ title: string; quantity: number; price: number }>;
   address: { name: string; email: string; phone: string; line1: string; city: string; state: string; postalCode: string } | null;
+  payment: { method: string; status: string } | null;
   shipment: { carrier: string | null; trackingNumber: string | null } | null;
 };
 
@@ -21,7 +22,7 @@ export async function orderDetails(db: D1Database, order: OrderRow): Promise<Ord
   const [items, address, payment, shipment] = await Promise.all([
     all<{ title: string; quantity: number; price: number }>(db, 'SELECT * FROM "OrderItem" WHERE "orderId" = ? ORDER BY "rowid"', order.id),
     first<{ name: string; email: string; phone: string; line1: string; city: string; state: string; postalCode: string }>(db, 'SELECT * FROM "Address" WHERE "id" = ?', order.addressId),
-    first(db, 'SELECT * FROM "Payment" WHERE "orderId" = ?', order.id),
+    first<{ method: string; status: string }>(db, 'SELECT * FROM "Payment" WHERE "orderId" = ?', order.id),
     first<{ carrier: string | null; trackingNumber: string | null }>(db, 'SELECT * FROM "Shipment" WHERE "orderId" = ?', order.id),
   ]);
   return { ...order, items, address, payment, shipment };
@@ -42,7 +43,8 @@ export async function createOrder(
     return json(await orderDetails(db, previous), 201);
   }
   const settings = await first<{ shipping: number; codEnabled: number }>(db, 'SELECT "shipping", "codEnabled" FROM "StoreSettings" WHERE "id" = ?', "store");
-  if (!settings || !settings.codEnabled) throw new ApiError(400, "Cash on delivery is currently unavailable.");
+  if (!settings) throw new ApiError(500, "Store settings are unavailable.");
+  if (data.paymentMethod === "cod" && !settings.codEnabled) throw new ApiError(400, "Cash on delivery is currently unavailable.");
   const placeholders = data.items.map(() => "?").join(",");
   const products = await all<{ id: string; title: string; sku: string; price: number; discountPercent: number; stock: number; archived: number }>(db, `SELECT "id", "title", "sku", "price", "discountPercent", "stock", "archived" FROM "Product" WHERE "id" IN (${placeholders})`, ...data.items.map((item: Item) => item.productId));
   const images = await all<{ productId: string; url: string }>(db, `SELECT "productId", "url" FROM "ProductImage" WHERE "productId" IN (${placeholders}) ORDER BY "position"`, ...data.items.map((item: Item) => item.productId));
@@ -69,7 +71,7 @@ export async function createOrder(
     stmts.push(statement(db, 'INSERT INTO "OrderItem" ("id", "orderId", "productId", "title", "sku", "price", "image", "quantity") VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id(), orderId, product.id, product.title, product.sku, salePrice(product), images.find((image) => image.productId === product.id)?.url || "", item.quantity));
     stmts.push(statement(db, 'INSERT INTO "InventoryMovement" ("id", "productId", "delta", "reason", "orderId", "createdAt") VALUES (?, ?, ?, ?, ?, ?)', id(), product.id, -item.quantity, "Order placed", orderId, now));
   }
-  stmts.push(statement(db, 'INSERT INTO "Payment" ("id", "orderId", "method", "status", "amount") VALUES (?, ?, ?, ?, ?)', id(), orderId, "cod", "pending", total));
+  stmts.push(statement(db, 'INSERT INTO "Payment" ("id", "orderId", "method", "status", "amount") VALUES (?, ?, ?, ?, ?)', id(), orderId, data.paymentMethod, "pending", total));
   stmts.push(statement(db, 'INSERT INTO "Shipment" ("id", "orderId") VALUES (?, ?)', id(), orderId));
   try {
     await db.batch(stmts);

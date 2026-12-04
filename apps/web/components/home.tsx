@@ -97,7 +97,6 @@ export function StoryBlock() {
             src="/images/story-cup.webp"
             alt="Almost Formal stamped kraft paper cup"
           />
-          <span className="handwriting">details worth remembering.</span>
         </div>
         <div className="paper-note story-note handwriting">
           Just

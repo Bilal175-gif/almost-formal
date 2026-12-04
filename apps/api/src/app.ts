@@ -20,6 +20,7 @@ import {
   createOrder,
   HttpError,
   orderInclude,
+  markOnlinePaymentReceived,
   updateOrderStatus,
 } from "./orders.js";
 import {
@@ -597,6 +598,9 @@ app.get("/api/admin/orders", async (_req, res) =>
     }),
   ),
 );
+app.patch("/api/admin/orders/:id/payment", async (req, res) => {
+  res.json(await markOnlinePaymentReceived(String(req.params.id), res.locals.admin.id));
+});
 app.patch("/api/admin/orders/:id/status", async (req, res) => {
   const data = z
     .object({

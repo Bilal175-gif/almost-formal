@@ -195,7 +195,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
                 router.push("/checkout");
               }}
             >
-              Buy now · Cash on delivery
+              Buy now
             </button>
             <p className="subtle">
               Delivery charge and full total are shown before you place the
@@ -214,9 +214,9 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
             <details>
               <summary>Delivery & returns</summary>
               <p>
-                Cash on delivery is available where supported. Delivery charges
-                are shown before you place your order. Our business policies are
-                currently drafts; please review them before ordering.
+                Cash on delivery and online payment by bank transfer or wallet
+                are available. Online payment details are shared privately after
+                order confirmation. Delivery charges are shown before ordering.
               </p>
               <Link className="text-link" href="/shipping-policy">
                 Shipping policy

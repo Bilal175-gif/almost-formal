@@ -21,7 +21,7 @@ export const checkoutSchema = z.object({
     .max(50),
   idempotencyKey: z.uuid(),
   note: z.string().max(1000).optional(),
-  paymentMethod: z.literal("cod"),
+  paymentMethod: z.enum(["cod", "manual_online"]),
 });
 export type AddressInput = z.infer<typeof addressSchema>;
 export type Product = {

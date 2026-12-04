@@ -18,7 +18,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
   const params = await searchParams;
   if (params.page === "1" && Object.keys(params).length === 1) permanentRedirect("/shop");
   const page = Math.max(1, Number(params.page || 1) || 1);
-  const initial = await catalog(page, 12, true);
+  const initial = await catalog(page, 16, true);
   return (
     <Suspense fallback={<ProductSkeletons />}>
       <Collection initial={initial || undefined} initialPage={page} />

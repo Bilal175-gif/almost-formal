@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let posts: { slug: string; updatedAt: string }[] = [];
   try { const response = await serverApi("/blog"); if (response.ok) posts = await response.json(); } catch {}
   const first = await catalog(1, 100);
-  const available = await catalog(1, 12, true);
+  const available = await catalog(1, 16, true);
   const products = [...(first?.products || [])];
   if (first && first.pages > 1) {
     for (let page = 2; page <= first.pages; page++) {

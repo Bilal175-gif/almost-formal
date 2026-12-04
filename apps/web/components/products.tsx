@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -141,7 +141,7 @@ export function ProductSkeletons() {
 export function Featured({ initial }: { initial?: ProductList }) {
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ["featured"],
-    queryFn: () => api<ProductList>("/products?limit=12&inStock=true"),
+    queryFn: () => api<ProductList>("/products?limit=16&inStock=true"),
     initialData: initial,
     initialDataUpdatedAt: 0,
     staleTime: 300000,
@@ -166,7 +166,7 @@ export function Featured({ initial }: { initial?: ProductList }) {
         <ErrorBox message={error.message} retry={() => void refetch()} />
       ) : (
         <div className="product-grid">
-          {data?.products.slice(0, 12).map((p, i) => (
+          {data?.products.slice(0, 16).map((p, i) => (
             <ProductCard
               key={p.id}
               product={p}
@@ -180,8 +180,8 @@ export function Featured({ initial }: { initial?: ProductList }) {
         <span className="handwriting">
           Here today. Someone else’s tomorrow.
         </span>
-        <Link className="button outline" href="/shop">
-          Shop all the good stuff <ArrowRight size={18} />
+        <Link className="button outline" href={data && data.pages > 1 ? "/shop?page=2" : "/shop"}>
+          See more ties <ArrowRight size={18} />
         </Link>
       </div>
     </section>
@@ -204,7 +204,12 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
   const [debounced, setDebounced] = useState(search);
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(initialPage);
+  const searchMounted = useRef(false);
   useEffect(() => {
+    if (!searchMounted.current) {
+      searchMounted.current = true;
+      return;
+    }
     const t = setTimeout(() => {
       setDebounced(search);
       setPage(1);
@@ -215,7 +220,7 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
     search: debounced,
     sort,
     page: String(page),
-    limit: wishlist ? "100" : "12",
+    limit: wishlist ? "100" : "16",
   });
   if (!wishlist) query.set("inStock", "true");
   const { data, isPending, error, refetch } = useQuery({
@@ -290,7 +295,6 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
               ))}
             </div>
             <div className="pagination">
-              <span>{wishlist ? products.length : data?.total} finds</span>
               {data && data.pages > 1 && (
                 <div>
                   {page === 1 ? <span className="page-button disabled">Previous</span> : <Link className="page-button" href={page === 2 ? "/shop" : `/shop?page=${page - 1}`} onClick={() => setPage(page - 1)}>Previous</Link>}

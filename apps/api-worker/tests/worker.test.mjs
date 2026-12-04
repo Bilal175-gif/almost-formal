@@ -105,7 +105,7 @@ async function drainWaitUntil() {
   await Promise.all(tasks);
 }
 
-async function createOrder(idempotencyKey = crypto.randomUUID()) {
+async function createOrder(idempotencyKey = crypto.randomUUID(), paymentMethod = "cod") {
   return request("/api/orders", {
     method: "POST",
     body: {
@@ -120,10 +120,29 @@ async function createOrder(idempotencyKey = crypto.randomUUID()) {
       },
       items: [{ productId: "product-1", quantity: 1 }],
       idempotencyKey,
-      paymentMethod: "cod",
+      paymentMethod,
     },
   });
 }
+
+test("online payment is recorded and must be confirmed before shipping", async () => {
+  const session = await login();
+  const headers = { method: "PATCH", cookie: session.cookie, csrfToken: session.csrfToken };
+  const response = await createOrder(crypto.randomUUID(), "manual_online");
+  assert.equal(response.status, 201);
+  const order = await response.json();
+  assert.equal(order.payment.method, "manual_online");
+  assert.equal(order.payment.status, "pending");
+  for (const status of ["confirmed", "packed"]) {
+    const changed = await request(`/api/admin/orders/${order.id}/status`, { ...headers, body: { status } });
+    assert.equal(changed.status, 200);
+  }
+  const shipping = { status: "shipped", trackingNumber: "TRACK-1" };
+  assert.equal((await request(`/api/admin/orders/${order.id}/status`, { ...headers, body: shipping })).status, 409);
+  assert.equal((await request(`/api/admin/orders/${order.id}/payment`, headers)).status, 200);
+  assert.equal((await request(`/api/admin/orders/${order.id}/status`, { ...headers, body: shipping })).status, 200);
+  assert.equal(sqlite.prepare('SELECT "status" FROM "Payment" WHERE "orderId" = ?').get(order.id).status, "collected");
+});
 
 beforeEach(async () => {
   sqlite = new DatabaseSync(":memory:");

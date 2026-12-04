@@ -71,7 +71,7 @@ export const infoPages: Record<
       ["Where we deliver", "We deliver across Pakistan. International shipping is not available yet. If a courier cannot serve your address, we’ll contact you before dispatch."],
       ["Delivery charges", "The delivery charge is shown at checkout before you place your order. There are no hidden delivery fees. For Instagram DM orders, we’ll confirm the exact total before you commit."],
       ["Dispatch and delivery", "We check each one-of-one tie again before packing. Delivery times depend on the courier, your location, weather and holidays; we’ll share the available estimate when your order is confirmed."],
-      ["Order confirmation", "We confirm your name, phone number and full address before dispatch. Cash on delivery orders are shipped after you reply ‘Confirm’. If we cannot reach you, we may release the one-of-one tie for sale again."],
+      ["Order confirmation", "We confirm your name, phone number and full address before dispatch. For cash on delivery, we ship after you reply ‘Confirm’. For online payment, we share bank transfer or wallet details privately after order confirmation and ship after payment is verified. If we cannot reach you, we may release the one-of-one tie for sale again."],
       ["Tracking", "Once your order ships, we’ll share the courier tracking number. It also appears on your private order page. Keep your order number and private access link to yourself."],
       ["Payment on delivery", "Please keep the exact cash amount ready. Check that the parcel is sealed when it arrives. If it is damaged, photograph it and contact us within three days of delivery."],
       ["Failed, lost or delayed parcels", "If delivery fails because the address is wrong, the phone is unreachable or a COD parcel is refused, contact us to arrange another attempt. A new delivery charge may apply. If the courier confirms a parcel is lost, we’ll offer a refund or another tie."],
@@ -126,7 +126,7 @@ export const infoPages: Record<
       ],
       [
         "Orders & payment",
-        "The application supports cash on delivery only. An order confirmation means an order has been saved and stock deducted. Online payment processing is not enabled.",
+        "Cash on delivery and online payment by bank transfer or wallet are available. Online payment details are shared privately after an order is placed; no payment is collected by the website checkout. An order confirmation means the order has been saved and stock reserved.",
       ],
       [
         "Before real-world sales",
@@ -270,15 +270,15 @@ export function FAQ() {
   const questions = [
     [
       "Are the pieces really one of one?",
-      "Our demo catalogue has one unit of each find. Availability is checked again when you place an order. Once a piece sells, its listing is marked as sold out.",
+      "Each listed find has one unit available. Availability is checked again when you place an order. Once a piece sells, its listing is marked as sold out.",
     ],
     [
       "How do I know the condition?",
-      "Each product page includes a condition grade, a description of wear and any recorded flaws. Demo photos are generated and require replacement with actual product photography before sales.",
+      "Each product page includes a condition grade, a description of wear and any recorded flaws. Review the listing photos and ask us if you need another detail before ordering.",
     ],
     [
       "Which payment methods are available?",
-      "Cash on delivery is the initial payment method. Its availability and your total are shown in checkout. We do not take online payments.",
+      "Cash on delivery and online payment by bank transfer or wallet are available. Choose your method at checkout. For online payment, we share payment details privately after confirming your order; the website does not collect your payment.",
     ],
     [
       "How do I track an order?",
@@ -286,7 +286,7 @@ export function FAQ() {
     ],
     [
       "Can I return a find?",
-      "The returns policy is currently a draft awaiting business approval. Please read it and contact the store before making a real purchase.",
+      "Yes, under our returns policy. Contact us within three days of delivery if the tie is wrong, damaged in transit or has an unlisted flaw. If you change your mind, you may request an exchange or store credit within three days if the tie is unworn and meets the policy conditions. Read the full returns policy before sending anything back.",
     ],
     [
       "How should I care for my tie?",
@@ -302,6 +302,7 @@ export function FAQ() {
           <details key={q}>
             <summary>{q}</summary>
             <p>{a}</p>
+            {q === "Can I return a find?" && <p><Link href="/returns-policy">Read the full returns policy →</Link></p>}
           </details>
         ))}
         <Link className="button" href="/contact">
@@ -417,7 +418,7 @@ export function Tracking() {
             </p>
           )}
           <p className="subtle">
-            Payment: Cash on delivery · {order.payment?.status}
+            Payment: {order.payment?.method === "manual_online" ? "Online bank transfer or wallet" : "Cash on delivery"} · {order.payment?.status}
           </p>
         </div>
       )}

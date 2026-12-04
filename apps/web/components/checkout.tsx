@@ -46,6 +46,7 @@ export function Checkout() {
   const [saveAddress, setSaveAddress] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "manual_online">("cod");
   const [order, setOrder] = useState<Order | null>(null);
   const key = useRef("");
   const { data: settings, error: settingsError } = useQuery({
@@ -86,7 +87,7 @@ export function Checkout() {
         quantity: i.quantity,
       })),
       note: s.note,
-      paymentMethod: "cod",
+      paymentMethod,
     };
     const fingerprint = JSON.stringify(base);
     let idempotencyKey = key.current;
@@ -140,7 +141,9 @@ export function Checkout() {
             one-of-one finds are reserved for you.
           </p>
           <p>
-            Pay <strong>{money(order.total)}</strong> by cash on delivery.
+            {order.payment?.method === "manual_online"
+              ? <>Total: <strong>{money(order.total)}</strong>. We’ll send bank transfer or wallet details privately after confirming your order. Please do not pay until you receive them.</>
+              : <>Pay <strong>{money(order.total)}</strong> by cash on delivery.</>}
           </p>
           <div className="tracking-code">
             <small>
@@ -343,6 +346,11 @@ export function Checkout() {
           {step === 1 && (
             <div className="form-stack">
               <h3>Everything look right?</h3>
+              <fieldset className="checkout-payment-options">
+                <legend>Choose how to pay</legend>
+                <label><input type="radio" name="paymentMethod" value="cod" checked={paymentMethod === "cod"} disabled={!settings?.codEnabled} onChange={() => setPaymentMethod("cod")} /> Cash on delivery</label>
+                <label><input type="radio" name="paymentMethod" value="manual_online" checked={paymentMethod === "manual_online"} onChange={() => setPaymentMethod("manual_online")} /> Online payment after order (bank transfer or wallet)</label>
+              </fieldset>
               <p>
                 <strong>{address?.name}</strong>
                 <br />
@@ -368,11 +376,9 @@ export function Checkout() {
                 .
               </p>
               <p className="subtle">
-                Cash on delivery ·{" "}
-                {settings ? money(subtotal + settings.shipping) : ""}. No online
-                payment will be taken.
+                Total · {settings ? money(subtotal + settings.shipping) : ""}. {paymentMethod === "manual_online" ? "Payment details will be shared privately after order confirmation; this checkout does not collect payment." : "Pay cash when your order is delivered."}
               </p>
-              {settings && !settings.codEnabled && (
+              {settings && !settings.codEnabled && paymentMethod === "cod" && (
                 <ErrorBox message="Cash on delivery is currently unavailable. Please contact the store." />
               )}
               {s.note && <p className="subtle">Your note: {s.note}</p>}
@@ -385,7 +391,7 @@ export function Checkout() {
                 <Link className="text-link" href="/returns-policy">
                   returns policy
                 </Link>
-                . This store currently contains demo inventory.
+                .
               </p>
               <div className="step-actions">
                 <button
@@ -398,12 +404,12 @@ export function Checkout() {
                 </button>
                 <button
                   className="button"
-                  disabled={busy || !settings?.codEnabled}
+                  disabled={busy || (paymentMethod === "cod" && !settings?.codEnabled)}
                   onClick={() => void placeOrder()}
                 >
                   {busy
                     ? "Saving your order…"
-                    : "Place order — Cash on Delivery"}
+                    : "Place order"}
                   <ArrowRight size={17} />
                 </button>
               </div>

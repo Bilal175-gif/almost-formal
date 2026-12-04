@@ -18,6 +18,7 @@ type OrderForEmail = {
   status: string;
   accessToken: string;
   total: number;
+  payment: { method: string; status: string } | null;
   address: Address | null;
   items: Array<{ title: string; quantity: number; price: number }>;
   shipment: { carrier: string | null; trackingNumber: string | null } | null;
@@ -70,7 +71,8 @@ export async function sendOrderCreated(env: Env, order: OrderForEmail) {
         "",
         items,
         "",
-        `Total (cash on delivery): Rs. ${(order.total / 100).toLocaleString("en-PK")}`,
+        `Total: Rs. ${(order.total / 100).toLocaleString("en-PK")}`,
+        order.payment?.method === "manual_online" ? "Online payment: we will share bank transfer or wallet details privately after confirming your order. Do not pay until you receive them." : "Payment: cash on delivery.",
         `Private tracking code: ${order.accessToken}`,
         `Track your order: ${env.APP_ORIGIN || "https://almostformal.shop"}/order-tracking`,
         "",
@@ -89,6 +91,7 @@ export async function sendOrderCreated(env: Env, order: OrderForEmail) {
           `Email: ${order.address.email}`,
           `Phone: ${order.address.phone}`,
           `Total: Rs. ${(order.total / 100).toLocaleString("en-PK")}`,
+          `Payment: ${order.payment?.method === "manual_online" ? "online bank transfer or wallet (pending)" : "cash on delivery"}`,
           "",
           items,
         ].join("\n"),

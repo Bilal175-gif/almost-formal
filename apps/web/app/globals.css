@@ -170,7 +170,7 @@ select,
 textarea {
   color: var(--ink);
 }
-input:not([type="checkbox"]):not([type="range"]),
+input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),
 select,
 textarea {
   border: 1px solid var(--line);
@@ -191,6 +191,10 @@ input[type="checkbox"] {
   height: 15px;
   accent-color: var(--forest);
 }
+input[type="radio"] { accent-color: var(--forest); }
+.checkout-payment-options { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.checkout-payment-options legend { padding: 0 6px; font-weight: 700; }
+.form-stack .checkout-payment-options label { display: flex; align-items: center; gap: 9px; margin: 8px 0; font-size: 13px; }
 input[type="range"] {
   accent-color: var(--forest);
   width: 100%;
@@ -1463,7 +1467,7 @@ textarea {
 }
 .pagination {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   align-items: center;
   margin-top: 36px;
@@ -3867,12 +3871,16 @@ td select {
   .admin-page { padding: 24px 16px; }
   .admin-products-table, .admin-products-table tbody { display: block; }
   .admin-products-table thead { display: none; }
-  .admin-products-table tr { display: grid; grid-template-columns: 70px 1fr; gap: 6px 14px; padding: 15px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .admin-products-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 8px 14px; padding: 15px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; }
   .admin-products-table td { display: block; border: 0; padding: 0; }
-  .admin-products-table td:nth-child(2) { grid-row: span 4; }
-  .admin-products-table td:last-child { grid-column: 1 / -1; padding-top: 8px; }
-  .admin-products-table td img { width: 70px; height: 92px; object-fit: cover; }
+  .admin-products-table .admin-product-preview { grid-column: 2; grid-row: 1 / span 5; }
+  .admin-products-table .admin-product-name { min-width: 0; }
+  .admin-products-table .admin-product-actions { grid-column: 1 / -1; padding-top: 8px; }
+  .admin-products-table td img { width: 82px; height: 110px; object-fit: contain; background: white; }
 }
+.admin-products-table .admin-product-name { min-width: 180px; overflow-wrap: anywhere; }
+.admin-products-table .admin-product-preview { width: 90px; text-align: right; }
+.admin-checkbox-label { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 11px; font-weight: 600; }
 
 /* The default storefront stays light; dark mode is an explicit choice. */
 html[data-theme="dark"] {
@@ -3906,7 +3914,7 @@ html[data-theme="dark"] .tags span,
 html[data-theme="dark"] .checkout-step span,
 html[data-theme="dark"] .product-skeleton,
 html[data-theme="dark"] .detail-sold-label { background: #303a31; color: var(--ink); }
-html[data-theme="dark"] input:not([type="checkbox"]):not([type="range"]),
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea,
 html[data-theme="dark"] .search-input,
