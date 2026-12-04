@@ -3874,6 +3874,58 @@ td select {
   .admin-products-table td img { width: 70px; height: 92px; object-fit: cover; }
 }
 
+/* The default storefront stays light; dark mode is an explicit choice. */
+html[data-theme="dark"] {
+  --cream: #191d1a;
+  --ink: #f2eddf;
+  --line: #485249;
+  --forest: #8bcfab;
+  --mustard: #d9ac5e;
+  --rust: #e78366;
+  color-scheme: dark;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .paper { background-color: var(--cream); background-image: none; color: var(--ink); }
+html[data-theme="dark"] body { background: var(--cream); }
+html[data-theme="dark"] .header:after { background: var(--cream); }
+html[data-theme="dark"] .icon-button:hover { background: #ffffff18; }
+html[data-theme="dark"] .bag-button,
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .add-button,
+html[data-theme="dark"] .checkout-step.active span { color: #12241b; }
+html[data-theme="dark"] .button.outline { border-color: var(--forest); color: var(--forest); }
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .order-summary,
+html[data-theme="dark"] .journal-grid article,
+html[data-theme="dark"] .editorial-admin-item { background: #252c26; border-color: var(--line); }
+html[data-theme="dark"] .product-image { background: #fff; }
+html[data-theme="dark"] .wish-button { background: #fff9e9; color: #ad3628; }
+html[data-theme="dark"] .quick-view,
+html[data-theme="dark"] .sold-label { background: #28332bcc; color: var(--ink); }
+html[data-theme="dark"] .tags span,
+html[data-theme="dark"] .checkout-step span,
+html[data-theme="dark"] .product-skeleton,
+html[data-theme="dark"] .detail-sold-label { background: #303a31; color: var(--ink); }
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="range"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .search-input,
+html[data-theme="dark"] .mobile-discovery > .search-input { background: #273028 !important; color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #aeb8aa; }
+html[data-theme="dark"] .modal { background: #222a23; color: var(--ink); }
+html[data-theme="dark"] .mobile-bottom { background: #1e251fe8; color: var(--ink); }
+html[data-theme="dark"] .product-actions { background: #191d1aee; }
+html[data-theme="dark"] .product-main-image { background: #273028; }
+html[data-theme="dark"] .newsletter .handwriting { color: var(--forest); }
+html[data-theme="dark"] .sticky-note { color: #201e19; }
+html[data-theme="dark"] .navigation-loading { background: #191d1af0; }
+html[data-theme="dark"] .whatsapp-contact { color: #082b17; }
+@media (max-width: 600px) {
+  .header-actions > .theme-toggle { display: inline-flex; width: 34px; height: 34px; }
+  html[data-theme="dark"] .bag-button { background: none; color: var(--ink); }
+}
+
 .admin-bulk-actions { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
 .admin-bulk-actions input { width: 90px; margin-left: 8px; }
 .admin-products-table del, .product-price del, .product-info del { opacity: .6; margin-right: 5px; }

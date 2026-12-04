@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Menu,
@@ -10,6 +10,8 @@ import {
   Home,
   Heart,
   UserRound,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/api";
@@ -36,6 +38,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const s = useStore();
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    const saved = localStorage.getItem("almost-formal-theme");
+    if (saved === "dark") {
+      document.documentElement.dataset.theme = "dark";
+      setTheme("dark");
+    }
+  }, []);
+  const toggleTheme = () => {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("almost-formal-theme", next);
+  };
   return (
     <>
       <a className="skip-link" href="#main">
@@ -66,6 +82,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="header-actions">
+            <button
+              className="icon-button theme-toggle"
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+              aria-pressed={theme === "dark"}
+              title={theme === "light" ? "Dark mode" : "Light mode"}
+            >
+              {theme === "light" ? <Moon size={20} /> : <Sun size={20} />}
+            </button>
             <Link
               className="icon-button desktop-wish"
               href="/wishlist"
