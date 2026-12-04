@@ -214,8 +214,9 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
               <summary>Delivery & returns</summary>
               <p>
                 Cash on delivery and online payment by bank transfer or wallet
-                are available. Online payment details are shared privately after
-                order confirmation. Delivery charges are shown before ordering.
+                are available. For bank transfer or wallet, confirm your order
+                on WhatsApp at +92 320 8893136 to receive payment details
+                privately. Delivery charges are shown before ordering.
               </p>
               <Link className="text-link" href="/shipping-policy">
                 Shipping policy

@@ -39,6 +39,7 @@ export type Order = {
   shipment: { carrier: string | null; trackingNumber: string | null } | null;
   payment: { method: string; status: string } | null;
 };
+const whatsappOrderUrl = (number: string) => `https://wa.me/923208893136?text=${encodeURIComponent(`Hi Almost Formal, please confirm my order ${number}. Please share the next steps for payment and delivery.`)}`;
 export function Checkout() {
   const s = useStore();
   const cache = useQueryClient();
@@ -144,9 +145,10 @@ export function Checkout() {
           </p>
           <p>
             {order.payment?.method === "manual_online"
-              ? <>Total: <strong>{money(order.total)}</strong>. We’ll send bank transfer or wallet details privately after confirming your order. Please do not pay until you receive them.</>
-              : <>Pay <strong>{money(order.total)}</strong> by cash on delivery.</>}
+              ? <>Total: <strong>{money(order.total)}</strong>. Contact us on WhatsApp at <strong>+92 320 8893136</strong> to confirm your order and receive bank transfer or wallet details. Please do not pay until we send them.</>
+              : <>Pay <strong>{money(order.total)}</strong> by cash on delivery. You can confirm your order on WhatsApp.</>}
           </p>
+          <a className="button" href={whatsappOrderUrl(order.number)} target="_blank" rel="noopener noreferrer">Confirm order on WhatsApp <ArrowRight size={18} /></a>
           <div className="tracking-code">
             <small>
               Save your private order access code. You’ll need it to track your
@@ -350,8 +352,8 @@ export function Checkout() {
               <h3>Everything look right?</h3>
               <fieldset className="checkout-payment-options">
                 <legend>Choose how to pay</legend>
-                <label><input type="radio" name="paymentMethod" value="cod" checked={paymentMethod === "cod"} disabled={!settings?.codEnabled} onChange={() => setPaymentMethod("cod")} /> Cash on delivery</label>
-                <label><input type="radio" name="paymentMethod" value="manual_online" checked={paymentMethod === "manual_online"} onChange={() => setPaymentMethod("manual_online")} /> Online payment after order (bank transfer or wallet)</label>
+                <label className="checkout-payment-option"><input type="radio" name="paymentMethod" value="cod" checked={paymentMethod === "cod"} disabled={!settings?.codEnabled} onChange={() => setPaymentMethod("cod")} /><span><strong>Cash on delivery</strong><small>Pay the courier when your order arrives.</small></span></label>
+                <label className="checkout-payment-option"><input type="radio" name="paymentMethod" value="manual_online" checked={paymentMethod === "manual_online"} onChange={() => setPaymentMethod("manual_online")} /><span><strong>Bank transfer or wallet after order</strong><small>Confirm on WhatsApp: +92 320 8893136. We’ll share payment details privately.</small></span></label>
               </fieldset>
               <p>
                 <strong>{address?.name}</strong>
@@ -378,7 +380,7 @@ export function Checkout() {
                 .
               </p>
               <p className="subtle">
-                Total · {settings ? money(subtotal + settings.shipping) : ""}. {paymentMethod === "manual_online" ? "Payment details will be shared privately after order confirmation; this checkout does not collect payment." : "Pay cash when your order is delivered."}
+                Total · {settings ? money(subtotal + settings.shipping) : ""}. {paymentMethod === "manual_online" ? "Place your order, then use the WhatsApp button on the confirmation page. This checkout does not collect payment." : "Pay cash when your order is delivered."}
               </p>
               {settings && !settings.codEnabled && paymentMethod === "cod" && (
                 <ErrorBox message="Cash on delivery is currently unavailable. Please contact the store." />
@@ -387,7 +389,7 @@ export function Checkout() {
               <p className="tiny">
                 By placing this order you acknowledge the{" "}
                 <Link className="text-link" href="/terms-and-conditions">
-                  draft terms
+                  terms and conditions
                 </Link>{" "}
                 and{" "}
                 <Link className="text-link" href="/returns-policy">

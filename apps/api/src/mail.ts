@@ -70,7 +70,7 @@ export async function sendOrderPlaced(order: OrderDetails) {
     items,
     "",
     `Total: Rs. ${(order.total / 100).toLocaleString("en-PK")}`,
-    order.payment?.method === "manual_online" ? "Online payment: we will share bank transfer or wallet details privately after confirming your order. Do not pay until you receive them." : "Payment: cash on delivery.",
+    order.payment?.method === "manual_online" ? "Bank transfer or wallet: confirm your order on WhatsApp at +92 320 8893136 to receive payment details privately. Do not pay until we send them." : "Payment: cash on delivery. You can confirm your order on WhatsApp at +92 320 8893136.",
     `Private tracking code: ${order.accessToken}`,
     `Track your order: ${process.env.APP_ORIGIN || "http://localhost:3000"}/order-tracking`,
     "",

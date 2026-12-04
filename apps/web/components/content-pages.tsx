@@ -16,7 +16,6 @@ export const infoPages: Record<
     eyebrow: string;
     intro: string;
     sections: [string, string][];
-    draft?: boolean;
   }
 > = {
   "our-story": {
@@ -71,7 +70,7 @@ export const infoPages: Record<
       ["Where we deliver", "We deliver across Pakistan. International shipping is not available yet. If a courier cannot serve your address, we’ll contact you before dispatch."],
       ["Delivery charges", "The delivery charge is shown at checkout before you place your order. There are no hidden delivery fees. For Instagram DM orders, we’ll confirm the exact total before you commit."],
       ["Dispatch and delivery", "We check each one-of-one tie again before packing. Delivery times depend on the courier, your location, weather and holidays; we’ll share the available estimate when your order is confirmed."],
-      ["Order confirmation", "We confirm your name, phone number and full address before dispatch. For cash on delivery, we ship after you reply ‘Confirm’. For online payment, we share bank transfer or wallet details privately after order confirmation and ship after payment is verified. If we cannot reach you, we may release the one-of-one tie for sale again."],
+      ["Order confirmation", "We confirm your name, phone number and full address before dispatch. You can confirm your order on our business WhatsApp at +92 320 8893136. For cash on delivery, we ship after confirmation. For bank transfer or wallet payment, contact us on WhatsApp for payment details and we ship after payment is verified. If we cannot reach you, we may release the one-of-one tie for sale again."],
       ["Tracking", "Once your order ships, we’ll share the courier tracking number. It also appears on your private order page. Keep your order number and private access link to yourself."],
       ["Payment on delivery", "Please keep the exact cash amount ready. Check that the parcel is sealed when it arrives. If it is damaged, photograph it and contact us within three days of delivery."],
       ["Failed, lost or delayed parcels", "If delivery fails because the address is wrong, the phone is unreachable or a COD parcel is refused, contact us to arrange another attempt. A new delivery charge may apply. If the courier confirms a parcel is lost, we’ll offer a refund or another tie."],
@@ -83,8 +82,8 @@ export const infoPages: Record<
     eyebrow: "RETURNS & EXCHANGES",
     intro: "Last updated: 25 November 2026. Every Almost Formal tie is a one-of-one piece, and most are vintage or pre-loved. We cannot restock an identical tie, so we work with you on a fair resolution, with exchanges considered first.",
     sections: [
-      ["Product condition", "Every listing shows the Tie ID, available fabric details, length, width and a condition grade. Excellent means no visible flaws. Good means very light signs of wear. Has character means visible marks, small snags or fading, described and photographed on the listing. We clean, steam and inspect every tie before listing it. A flaw clearly listed or visible in photos is not grounds for a return. Colours may differ slightly between screens."],
-      ["If your order is not as described", "This covers a wrong tie, an unlisted flaw or damage in transit. Contact @almost.formal on Instagram or use the website contact form within three days of delivery. Include your order number, Tie ID and clear photos or a short video. For transit damage, include the packaging too."],
+      ["Product condition", "Every listing shows the product name, available fabric details, length, width and a condition grade. Excellent means no visible flaws. Good means very light signs of wear. Has character means visible marks, small snags or fading, described and photographed on the listing. We clean, steam and inspect every tie before listing it. A flaw clearly listed or visible in photos is not grounds for a return. Colours may differ slightly between screens."],
+      ["If your order is not as described", "This covers a wrong tie, an unlisted flaw or damage in transit. Contact @almost.formal on Instagram or use the website contact form within three days of delivery. Include your order number, product name and clear photos or a short video. For transit damage, include the packaging too."],
       ["Exchange or refund", "If we agree the tie is not as described, you may exchange it for an available tie of equal or lower price; we cover delivery of the replacement. If no suitable exchange is available, we refund the tie price. Delivery charges are refunded when the mistake is ours. COD refunds are sent by bank transfer or mobile wallet after approval; share account details only in a private channel."],
       ["If you change your mind", "We do not refund change-of-mind returns for one-of-one pieces. Within three days of delivery, you may request an exchange or store credit if the tie is unworn, in its original condition, free of perfume, smoke or marks, and returned with its tag and packaging. You pay return shipping for a change-of-mind exchange."],
       ["What we cannot accept", "We cannot accept ties worn, altered, stained or damaged after delivery, or claims reported more than three days after delivery. Items explicitly marked Final sale on their listing cannot be exchanged for change of mind."],
@@ -96,8 +95,7 @@ export const infoPages: Record<
     title: "Your details, handled with care.",
     eyebrow: "PRIVACY POLICY",
     intro:
-      "Draft privacy information. This describes the implemented development application and needs business and jurisdiction-specific review before public launch.",
-    draft: true,
+      "We use your details to process orders, answer messages and keep the store working. Contact almostformal@gmail.com with a privacy question.",
     sections: [
       [
         "Information used by the store",
@@ -109,7 +107,7 @@ export const infoPages: Record<
       ],
       [
         "Administration",
-        "Administrator sessions use an HTTP-only cookie. Passwords are hashed. Retention periods, data request procedures and business contact information must be approved and added before launch.",
+        "Administrator sessions use an HTTP-only cookie and passwords are hashed. Contact almostformal@gmail.com to ask about your stored order or contact information.",
       ],
     ],
   },
@@ -117,8 +115,7 @@ export const infoPages: Record<
     title: "The small print.",
     eyebrow: "TERMS & CONDITIONS",
     intro:
-      "Draft terms for a development store. The catalogue currently includes demo inventory and generated product imagery. These terms are not approved for commercial use.",
-    draft: true,
+      "Please review the product details, delivery charge and return policy before placing an order with Almost Formal.",
     sections: [
       [
         "Products & pricing",
@@ -126,11 +123,11 @@ export const infoPages: Record<
       ],
       [
         "Orders & payment",
-        "Cash on delivery and online payment by bank transfer or wallet are available. Online payment details are shared privately after an order is placed; no payment is collected by the website checkout. An order confirmation means the order has been saved and stock reserved.",
+        "Cash on delivery and payment by bank transfer or wallet after order are available. For bank transfer or wallet payment, contact our business WhatsApp at +92 320 8893136 to confirm your order and receive payment details privately. The website does not collect online payments. An order confirmation means the order has been saved and stock reserved.",
       ],
       [
-        "Before real-world sales",
-        "The owner must approve business identification, contact details, fulfillment commitments, consumer terms, policies and dispute procedures, and replace demo products with verified stock.",
+        "Delivery, cancellations & returns",
+        "Delivery charges are shown before you place an order. We confirm dispatch and tracking details after processing. For cancellations, exchanges and refunds, see our shipping and returns policies or contact us before sending a tie back.",
       ],
     ],
   },
@@ -141,9 +138,6 @@ export function InfoPage({ slug }: { slug: string }) {
     <section className="content-page paper">
       <article className="editorial">
         <span className="eyebrow">{page.eyebrow}</span>
-        {page.draft && (
-          <span className="draft-label">DRAFT — pending business approval</span>
-        )}
         <h1>{page.title}</h1>
         <p>{page.intro}</p>
         {page.sections.map(([heading, text]) => (
@@ -152,14 +146,10 @@ export function InfoPage({ slug }: { slug: string }) {
             <p>{text}</p>
           </section>
         ))}
-        {!page.draft && (
-          <>
-            <p className="handwriting">Not overdressed. Just right.</p>
-            <Link className="button" href="/shop">
-              Find your next story <ArrowRight size={18} />
-            </Link>
-          </>
-        )}
+        <p className="handwriting">Not overdressed. Just right.</p>
+        <Link className="button" href="/shop">
+          Find your next story <ArrowRight size={18} />
+        </Link>
       </article>
     </section>
   );
@@ -278,7 +268,7 @@ export function FAQ() {
     ],
     [
       "Which payment methods are available?",
-      "Cash on delivery and online payment by bank transfer or wallet are available. Choose your method at checkout. For online payment, we share payment details privately after confirming your order; the website does not collect your payment.",
+      "Cash on delivery and bank transfer or wallet after order are available. Choose your method at checkout. For bank transfer or wallet payment, contact our business WhatsApp at +92 320 8893136 after placing the order to confirm it and receive payment details privately. The website does not collect your payment.",
     ],
     [
       "How do I track an order?",
