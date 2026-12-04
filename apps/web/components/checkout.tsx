@@ -26,6 +26,7 @@ export type Order = {
   total: number;
   createdAt: string;
   note: string;
+  archivedAt?: string | null;
   address: AddressInput;
   items: {
     id: string;

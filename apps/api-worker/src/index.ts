@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { all, ApiError, first, id, json, parseJson, run, sha256, type Env } from "./db";
+import { ApiError, first, id, json, parseJson, run, sha256, type Env } from "./db";
 import { categories, productDetail, productFilters, productList, settings } from "./catalog";
 import { login, logout, me, requireAdmin } from "./auth";
 import { createOrder, getOrder } from "./orders";
 import { uploadImage } from "./media";
-import { sendContactNotification, sendOrderCreated, sendOrderStatus } from "./email";
-import { adminOrders, adminProducts, createCategory, createProduct, customers, dashboard, inventory, markOnlinePaymentReceived, messages, removeProduct, updateOrderStatus, updateProduct, updateSettings, type ExecutionContextLike } from "./admin";
+import { emailStatus, sendContactNotification, sendOrderCreated, sendOrderStatus, sendTestEmail } from "./email";
+import { adminOrders, adminProducts, createCategory, createProduct, customers, dashboard, inventory, markOnlinePaymentReceived, messages, removeProduct, setOrderArchive, updateOrderStatus, updateProduct, updateSettings, type ExecutionContextLike } from "./admin";
 import { post, posts, savePost } from "./editorial";
 
 async function limit(env: Env, request: Request, key: string, max: number, windowMs: number) {
@@ -82,7 +82,21 @@ async function route(request: Request, env: Env, ctx: ExecutionContextLike) {
     if (adminProduct && method === "PATCH") return updateProduct(db, env, admin.adminId, adminProduct[1], await parseJson(request), ctx);
     if (adminProduct && method === "DELETE") return removeProduct(db, env, admin.adminId, adminProduct[1], ctx);
     if (path === "/api/admin/categories" && method === "POST") return createCategory(db, await parseJson(request));
-    if (path === "/api/admin/orders" && method === "GET") return adminOrders(db);
+    if (path === "/api/admin/orders" && method === "GET") {
+      const view = url.searchParams.get("view");
+      if (view && !["active", "archived", "all"].includes(view)) throw new ApiError(400, "Invalid order view.");
+      return adminOrders(db, (view || "active") as "active" | "archived" | "all");
+    }
+    if (path === "/api/admin/email" && method === "GET") return json(emailStatus(env));
+    if (path === "/api/admin/email/test" && method === "POST") {
+      await sendTestEmail(env);
+      return json({ ok: true, to: env.STORE_NOTIFICATION_EMAIL });
+    }
+    const archiveMatch = /^\/api\/admin\/orders\/([^/]+)\/archive$/.exec(path);
+    if (archiveMatch && method === "PATCH") {
+      const data = z.object({ archived: z.boolean() }).parse(await parseJson(request));
+      return setOrderArchive(db, admin.adminId, archiveMatch[1], data.archived);
+    }
     const paymentMatch = /^\/api\/admin\/orders\/([^/]+)\/payment$/.exec(path);
     if (paymentMatch && method === "PATCH") return markOnlinePaymentReceived(db, admin.adminId, paymentMatch[1]);
     const statusMatch = /^\/api\/admin\/orders\/([^/]+)\/status$/.exec(path);

@@ -14,6 +14,7 @@ const migrations = await Promise.all([
   readFile(new URL("../migrations/0001_init.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0002_worker_hardening.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0004_product_discount.sql", import.meta.url), "utf8"),
+  readFile(new URL("../migrations/0005_order_archive.sql", import.meta.url), "utf8"),
 ]);
 const originalFetch = globalThis.fetch;
 const originalConsoleError = console.error;
@@ -142,6 +143,34 @@ test("online payment is recorded and must be confirmed before shipping", async (
   assert.equal((await request(`/api/admin/orders/${order.id}/payment`, headers)).status, 200);
   assert.equal((await request(`/api/admin/orders/${order.id}/status`, { ...headers, body: shipping })).status, 200);
   assert.equal(sqlite.prepare('SELECT "status" FROM "Payment" WHERE "orderId" = ?').get(order.id).status, "collected");
+});
+
+test("cancelled orders can be archived, restored, and retained in all records", async () => {
+  const session = await login();
+  const order = await (await createOrder()).json();
+  const auth = { method: "PATCH", cookie: session.cookie, csrfToken: session.csrfToken };
+  assert.equal((await request(`/api/admin/orders/${order.id}/archive`, { ...auth, body: { archived: true } })).status, 409);
+  assert.equal((await request(`/api/admin/orders/${order.id}/status`, { ...auth, body: { status: "cancelled" } })).status, 200);
+  assert.equal((await request(`/api/admin/orders/${order.id}/archive`, { ...auth, body: { archived: true } })).status, 200);
+  assert.equal((await (await request("/api/admin/orders?view=active", { cookie: session.cookie })).json()).length, 0);
+  assert.equal((await (await request("/api/admin/orders?view=archived", { cookie: session.cookie })).json()).length, 1);
+  assert.equal((await (await request("/api/admin/orders?view=all", { cookie: session.cookie })).json()).length, 1);
+  assert.equal((await request(`/api/admin/orders/${order.id}/archive`, { ...auth, body: { archived: false } })).status, 200);
+  assert.equal((await (await request("/api/admin/orders?view=active", { cookie: session.cookie })).json()).length, 1);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM "AuditLog" WHERE "target" = ? AND "action" IN (?, ?)').get(order.id, "order.archived", "order.restored").count, 2);
+});
+
+test("email settings report configuration and send an admin test", async () => {
+  const session = await login();
+  const status = await request("/api/admin/email", { cookie: session.cookie });
+  assert.equal(status.status, 200);
+  const details = await status.json();
+  assert.equal(details.provider, "Resend HTTPS");
+  assert.equal(details.configured, true);
+  const sent = await request("/api/admin/email/test", { method: "POST", cookie: session.cookie, csrfToken: session.csrfToken });
+  assert.equal(sent.status, 200);
+  assert.equal((await sent.json()).to, "owner@example.test");
+  assert.equal(emailRequests.at(-1).to[0], "owner@example.test");
 });
 
 beforeEach(async () => {

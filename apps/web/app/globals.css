@@ -2484,8 +2484,30 @@ td select {
   height: 23px;
 }
 .admin-settings {
-  max-width: 600px;
+  max-width: 100%;
 }
+.admin-shell { min-height: 100vh; }
+.admin-toolbar { display: flex; align-items: center; gap: 18px; justify-content: flex-end; padding-bottom: 20px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+.admin-toolbar strong { margin-right: auto; font-family: var(--serif); font-size: 24px; }
+.admin-order-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 24px; }
+.admin-order-tools .button { padding: 9px 14px; }
+.admin-order-views { display: flex; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; }
+.admin-order-views button { padding: 8px 12px; border-radius: 5px; font-size: 12px; }
+.admin-order-views button.active { background: var(--forest); color: var(--cream); }
+.admin-settings-page { max-width: 980px; }
+.admin-settings-card { border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--cream) 80%, white); padding: 24px; margin: 20px 0; }
+.admin-settings-card h3 { font-family: var(--serif); font-size: 25px; margin: 0 0 7px; }
+.admin-settings-card > p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+.admin-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+.admin-settings-card label { margin-bottom: 15px; }
+.admin-settings-card label input { margin-top: 6px; }
+.admin-settings-card .check-label { display: flex; align-items: center; gap: 9px; }
+.admin-settings-card .check-label input { margin: 0; }
+.admin-settings-save { display: flex; justify-content: flex-end; }
+.admin-settings-email dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 20px 0; }
+.admin-settings-email dt { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.admin-settings-email dd { margin: 4px 0 0; overflow-wrap: anywhere; font-weight: 600; }
+@media (max-width: 650px) { .admin-settings-grid, .admin-settings-email dl { grid-template-columns: 1fr; } .admin-toolbar { flex-wrap: wrap; } .admin-toolbar strong { width: 100%; } }
 .admin-order {
   border: 1px solid var(--line);
   padding: 20px;
@@ -3903,6 +3925,7 @@ html[data-theme="dark"] .add-button,
 html[data-theme="dark"] .checkout-step.active span { color: #12241b; }
 html[data-theme="dark"] .button.outline { border-color: var(--forest); color: var(--forest); }
 html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .admin-settings-card,
 html[data-theme="dark"] .order-summary,
 html[data-theme="dark"] .journal-grid article,
 html[data-theme="dark"] .editorial-admin-item { background: #252c26; border-color: var(--line); }

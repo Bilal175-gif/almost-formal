@@ -27,6 +27,7 @@ import {
   sendContactNotification,
   sendOrderPlaced,
   sendOrderStatus,
+  sendSmtpTest,
 } from "./mail.js";
 import {
   cloudinaryConfigured,
@@ -399,6 +400,7 @@ app.get("/api/admin/dashboard", async (_req, res) => {
         _sum: { total: true },
       }),
       db.order.findMany({
+        where: { archivedAt: null, status: { not: "cancelled" } },
         take: 8,
         orderBy: { createdAt: "desc" },
         include: orderInclude,
@@ -589,15 +591,39 @@ app.post("/api/admin/categories", async (req, res) => {
     .parse(req.body);
   res.status(201).json(await db.category.create({ data }));
 });
-app.get("/api/admin/orders", async (_req, res) =>
+app.get("/api/admin/orders", async (req, res) =>
   res.json(
     await db.order.findMany({
+      where: req.query.view === "archived" ? { archivedAt: { not: null } } : req.query.view === "all" ? {} : { archivedAt: null },
       include: orderInclude,
       orderBy: { createdAt: "desc" },
-      take: 200,
+      take: req.query.view === "all" ? undefined : 500,
     }),
   ),
 );
+app.patch("/api/admin/orders/:id/archive", async (req, res) => {
+  const { archived } = z.object({ archived: z.boolean() }).parse(req.body);
+  const orderId = String(req.params.id);
+  const order = await db.$transaction(async (tx) => {
+    const existing = await tx.order.findUnique({ where: { id: orderId } });
+    if (!existing) throw new HttpError(404, "Order not found.");
+    if (archived && !["cancelled", "delivered"].includes(existing.status)) throw new HttpError(409, "Only cancelled or delivered orders can be archived.");
+    if (Boolean(existing.archivedAt) === archived) return tx.order.findUniqueOrThrow({ where: { id: orderId }, include: orderInclude });
+    const changed = await tx.order.update({ where: { id: orderId }, data: { archivedAt: archived ? new Date() : null }, include: orderInclude });
+    await tx.auditLog.create({ data: { adminId: res.locals.admin.id, action: archived ? "order.archived" : "order.restored", target: orderId } });
+    return changed;
+  });
+  res.json(order);
+});
+app.get("/api/admin/email", (_req, res) => res.json({
+  provider: process.env.RESEND_API_KEY ? "Resend HTTPS" : "SMTP",
+  configured: Boolean(process.env.RESEND_API_KEY ? process.env.EMAIL_FROM && process.env.STORE_NOTIFICATION_EMAIL : process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD && process.env.STORE_NOTIFICATION_EMAIL),
+  sender: process.env.EMAIL_FROM || process.env.SMTP_FROM || "",
+  recipient: process.env.STORE_NOTIFICATION_EMAIL || "",
+}));
+app.post("/api/admin/email/test", async (_req, res) => {
+  res.json({ ok: true, to: await sendSmtpTest() });
+});
 app.patch("/api/admin/orders/:id/payment", async (req, res) => {
   res.json(await markOnlinePaymentReceived(String(req.params.id), res.locals.admin.id));
 });

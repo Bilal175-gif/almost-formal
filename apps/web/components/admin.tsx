@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, LogOut, Upload, Trash2, Save } from "lucide-react";
 import { api, ApiError, type Settings } from "@/lib/api";
@@ -34,6 +35,7 @@ type Customer = {
   orders: { id: string; number: string; total: number; status: string }[];
 };
 type BlogPost = { id: string; title: string; slug: string; summary: string; body: string; coverUrl: string; published: number };
+type EmailStatus = { provider: string; configured: boolean; sender: string; recipient: string };
 const emptyProduct = {
   title: "",
   slug: "",
@@ -61,6 +63,7 @@ export function Admin() {
   const cache = useQueryClient();
   const notify = useStore((s) => s.notify);
   const [tab, setTab] = useState("Overview");
+  const [orderView, setOrderView] = useState<"active" | "archived" | "all">("active");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
@@ -86,8 +89,8 @@ export function Admin() {
     enabled: auth && tab === "Products",
   });
   const orders = useQuery({
-    queryKey: ["admin-orders"],
-    queryFn: () => api<Order[]>("/admin/orders"),
+    queryKey: ["admin-orders", orderView],
+    queryFn: () => api<Order[]>(`/admin/orders?view=${orderView}`),
     enabled: auth && tab === "Orders",
   });
   const categories = useQuery({
@@ -125,6 +128,7 @@ export function Admin() {
     queryFn: () => api<Settings>("/settings"),
     enabled: auth,
   });
+  const emailStatus = useQuery({ queryKey: ["admin-email"], queryFn: () => api<EmailStatus>("/admin/email"), enabled: auth && tab === "Settings" });
   const headers = { "x-csrf-token": session.data?.csrfToken || "" };
   async function mutate(path: string, method: string, body?: unknown) {
     setBusy(true);
@@ -190,6 +194,38 @@ export function Admin() {
     await cache.invalidateQueries();
     setBusy(false);
   }
+  async function archiveCancelledOrders() {
+    const cancelled = (orders.data || []).filter((order) => order.status === "cancelled" && !order.archivedAt);
+    if (!cancelled.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      for (const order of cancelled) await api(`/admin/orders/${order.id}/archive`, { method: "PATCH", headers, body: JSON.stringify({ archived: true }) });
+      await cache.invalidateQueries();
+      notify(`${cancelled.length} cancelled order${cancelled.length === 1 ? "" : "s"} archived.`);
+    } catch (e) { setError((e as Error).message); await cache.invalidateQueries(); }
+    finally { setBusy(false); }
+  }
+  async function downloadOrders() {
+    setBusy(true);
+    setError("");
+    try {
+      const rows = await api<Order[]>("/admin/orders?view=all");
+      const csvCell = (value: unknown) => {
+        const raw = String(value ?? "");
+        const safe = /^[=+@-]/.test(raw.trimStart()) ? `'${raw}` : raw;
+        return `"${safe.replaceAll('"', '""')}"`;
+      };
+      const table = [["Order ID", "Order", "Placed at", "Status", "Archived at", "Customer", "Email", "Phone", "Address", "City", "State", "Postal code", "Subtotal PKR", "Shipping PKR", "Total PKR", "Payment method", "Payment status", "Carrier", "Tracking number", "Items", "Note"], ...rows.map((o) => [o.id, o.number, o.createdAt, o.status, o.archivedAt || "", o.address.name, o.address.email, o.address.phone, o.address.line1, o.address.city, o.address.state, o.address.postalCode, o.subtotal / 100, o.shipping / 100, o.total / 100, o.payment?.method || "", o.payment?.status || "", o.shipment?.carrier || "", o.shipment?.trackingNumber || "", o.items.map((item) => `${item.title} x ${item.quantity}`).join("; "), o.note])];
+      const blob = new Blob(["\uFEFF", table.map((row) => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `almost-formal-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  }
   function openProductEditor(p: Product) {
     setError("");
     setEditId(p.id);
@@ -248,11 +284,9 @@ export function Admin() {
   const queryError = ({ Overview: dashboard.error, Products: products.error, Orders: orders.error, Inventory: inventory.error, Customers: customers.error, Messages: messages.error, Blog: blog.error, Settings: settings.error } as Record<string, Error | null | undefined>)[tab];
   return (
     <section className="admin-page paper">
-      <div className="admin-header">
-        <div>
-          <span className="eyebrow">ALMOST FORMAL / STORE STUDIO</span>
-          <h1>The good stuff, managed.</h1>
-        </div>
+      <div className="admin-toolbar">
+        <strong>Almost Formal Admin</strong>
+        <Link href="/" className="text-link">View store ↗</Link>
         <button
           className="button outline"
           onClick={async () => {
@@ -473,7 +507,14 @@ export function Admin() {
       )}
       {tab === "Orders" && (
         <>
-          <h2 style={{ marginBottom: 20 }}>The next chapters</h2>
+          <div className="admin-section-header"><div><h2>Orders</h2><p className="subtle">Manage fulfillment and keep a downloadable record of every order.</p></div></div>
+          <div className="admin-order-tools">
+            <div className="admin-order-views" role="group" aria-label="Order view">
+              {(["active", "archived", "all"] as const).map((view) => <button type="button" key={view} className={orderView === view ? "active" : ""} onClick={() => setOrderView(view)}>{view === "active" ? "Open list" : view === "archived" ? "Archived" : "All orders"}</button>)}
+            </div>
+            <button type="button" className="button outline" disabled={busy} onClick={() => void downloadOrders()}>Download CSV</button>
+            {orderView !== "archived" && <button type="button" className="button outline" disabled={busy || !orders.data?.some((o) => o.status === "cancelled" && !o.archivedAt)} onClick={() => void archiveCancelledOrders()}>Archive cancelled</button>}
+          </div>
           {orders.isPending ? (
             <p>Loading orders…</p>
           ) : orders.data?.length ? (
@@ -482,6 +523,7 @@ export function Admin() {
                 key={o.id}
                 order={o}
                 busy={busy}
+                archive={async (archived) => { await mutate(`/admin/orders/${o.id}/archive`, "PATCH", { archived }); }}
                 markPaid={async () => { await mutate(`/admin/orders/${o.id}/payment`, "PATCH"); }}
                 update={async (status, trackingNumber, carrier) => {
                   await mutate(`/admin/orders/${o.id}/status`, "PATCH", {
@@ -493,7 +535,7 @@ export function Admin() {
               />
             ))
           ) : (
-            <p>No orders yet.</p>
+            <p>No orders in this view.</p>
           )}
         </>
       )}
@@ -634,69 +676,15 @@ export function Admin() {
       )}
       {tab === "Settings" && settings.isPending && <p>Loading store settings…</p>}
       {tab === "Settings" && settings.data && (
-        <form
-          className="form-stack admin-settings"
-          key={settings.data.announcement}
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const values = new FormData(e.currentTarget);
-            await mutate("/admin/settings", "PATCH", {
-              name: values.get("name"),
-              email: values.get("email"),
-              phone: values.get("phone"),
-              instagram: values.get("instagram"),
-              shipping: Math.round(Number(values.get("shipping")) * 100),
-              announcement: values.get("announcement"),
-              codEnabled: values.get("codEnabled") === "on",
-            });
-          }}
-        >
-          <h2>Make it your store.</h2>
-          {[
-            ["name", "Store name"],
-            ["email", "Contact email"],
-            ["phone", "Contact phone"],
-            ["instagram", "Instagram profile URL"],
-            ["announcement", "Announcement"],
-          ].map(([name, label]) => (
-            <label key={name}>
-              {label}
-              <input
-                name={name}
-                defaultValue={String(settings.data![name as keyof Settings])}
-                type={
-                  name === "email"
-                    ? "email"
-                    : name === "instagram"
-                      ? "url"
-                      : "text"
-                }
-              />
-            </label>
-          ))}
-          <label>
-            Shipping charge (PKR)
-            <input
-              name="shipping"
-              type="number"
-              min={0}
-              step={1}
-              defaultValue={settings.data.shipping / 100}
-            />
-          </label>
-          <label className="check-label">
-            <input
-              type="checkbox"
-              name="codEnabled"
-              defaultChecked={settings.data.codEnabled}
-            />
-            Enable cash on delivery
-          </label>
-          <button className="button" disabled={busy}>
-            <Save size={17} />
-            {busy ? "Saving…" : "Save settings"}
-          </button>
-        </form>
+        <AdminSettings initial={settings.data} email={emailStatus.data} busy={busy} save={(values) => mutate("/admin/settings", "PATCH", values)} testEmail={async () => {
+          setBusy(true);
+          setError("");
+          try {
+            const result = await api<{ to: string }>("/admin/email/test", { method: "POST", headers });
+            notify(`Test email sent to ${result.to}.`);
+          } catch (e) { setError((e as Error).message); }
+          finally { setBusy(false); }
+        }} />
       )}
       <Modal
         open={!!editor}
@@ -729,6 +717,51 @@ export function Admin() {
       </Modal>
     </section>
   );
+}
+function AdminSettings({ initial, email, busy, save, testEmail }: {
+  initial: Settings;
+  email?: EmailStatus;
+  busy: boolean;
+  save: (values: Partial<Settings>) => Promise<boolean>;
+  testEmail: () => Promise<void>;
+}) {
+  return <div className="admin-settings-page">
+    <div className="admin-section-header"><div><h2>Store settings</h2><p className="subtle">Contact details, checkout options and email delivery.</p></div></div>
+    <form className="form-stack admin-settings" key={JSON.stringify(initial)} onSubmit={async (event) => {
+      event.preventDefault();
+      const values = new FormData(event.currentTarget);
+      await save({
+        name: String(values.get("name") || ""),
+        email: String(values.get("email") || ""),
+        phone: String(values.get("phone") || ""),
+        instagram: String(values.get("instagram") || ""),
+        announcement: String(values.get("announcement") || ""),
+        shipping: Math.round(Number(values.get("shipping")) * 100),
+        codEnabled: values.get("codEnabled") === "on",
+      });
+    }}>
+      <section className="admin-settings-card"><h3>Store identity</h3><p>These details appear in customer facing pages and contact information.</p>
+        <div className="admin-settings-grid">
+          <label>Store name<input name="name" required maxLength={100} defaultValue={initial.name} /></label>
+          <label>Contact email<input name="email" type="email" defaultValue={initial.email} /></label>
+          <label>Contact phone<input name="phone" type="tel" defaultValue={initial.phone} /></label>
+          <label>Instagram profile<input name="instagram" type="url" defaultValue={initial.instagram} /></label>
+        </div>
+        <label>Store announcement<input name="announcement" maxLength={200} defaultValue={initial.announcement} /></label>
+      </section>
+      <section className="admin-settings-card"><h3>Checkout and delivery</h3><p>Shown to customers before they place an order.</p>
+        <div className="admin-settings-grid"><label>Flat shipping charge (PKR)<input name="shipping" type="number" min={0} max={10000} step={1} required defaultValue={initial.shipping / 100} /></label></div>
+        <label className="check-label"><input type="checkbox" name="codEnabled" defaultChecked={initial.codEnabled} /> Cash on delivery available</label>
+        <p className="subtle">Bank transfer or wallet after order is also available. Share payment details privately and mark the payment received before shipping.</p>
+      </section>
+      <div className="admin-settings-save"><button className="button" disabled={busy}><Save size={17} /> {busy ? "Saving…" : "Save store settings"}</button></div>
+    </form>
+    <section className="admin-settings-card admin-settings-email"><h3>Transactional email</h3><p>Order confirmations, status updates and contact notifications.</p>
+      <dl><div><dt>Provider</dt><dd>{email?.provider || "Checking…"}</dd></div><div><dt>Status</dt><dd>{email?.configured ? "Ready to test" : "Setup needed"}</dd></div><div><dt>Sender</dt><dd>{email?.sender || "Not set"}</dd></div><div><dt>Store inbox</dt><dd>{email?.recipient || "Not set"}</dd></div></dl>
+      <p className="subtle">Production uses HTTPS email delivery. Set RESEND_API_KEY, EMAIL_FROM and STORE_NOTIFICATION_EMAIL as private Cloudflare Worker secrets. Local Node development can use SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD and SMTP_FROM.</p>
+      <button type="button" className="button outline" disabled={busy || !email?.configured} onClick={() => void testEmail()}>Send test to store inbox</button>
+    </section>
+  </div>;
 }
 function OrderTable({ orders }: { orders: Order[] }) {
   return (
@@ -764,10 +797,12 @@ function AdminOrder({
   busy,
   update,
   markPaid,
+  archive,
 }: {
   order: Order;
   busy: boolean;
   markPaid: () => Promise<void>;
+  archive: (archived: boolean) => Promise<void>;
   update: (
     status: string,
     tracking?: string,
@@ -822,6 +857,7 @@ function AdminOrder({
         </p>
       )}
       <div className="admin-order-actions">
+        {(["cancelled", "delivered"].includes(o.status) || o.archivedAt) && <button type="button" className="button outline" disabled={busy} onClick={() => void archive(!o.archivedAt)}>{o.archivedAt ? "Restore to open list" : "Archive from open list"}</button>}
         {o.payment?.method === "manual_online" && o.payment.status === "pending" && o.status !== "cancelled" && (
           <button className="button outline" disabled={busy} onClick={() => void markPaid()}>Mark online payment received</button>
         )}

@@ -109,13 +109,28 @@ export async function dashboard(db: D1Database) {
     (SELECT COUNT(*) FROM "Product" WHERE "stock" > 0 AND "archived" = 0) AS available,
     (SELECT COUNT(*) FROM "Product" WHERE "stock" = 0 AND "archived" = 0) AS soldOut,
     (SELECT COALESCE(SUM("total"), 0) FROM "Order" WHERE "status" = 'delivered') AS revenue`);
-  const recent = await all<OrderRow>(db, 'SELECT * FROM "Order" ORDER BY "createdAt" DESC LIMIT 8');
+  const recent = await all<OrderRow>(db, 'SELECT * FROM "Order" WHERE "archivedAt" IS NULL AND "status" != ? ORDER BY "createdAt" DESC LIMIT 8', "cancelled");
   return json({ ...stats, recent: await Promise.all(recent.map((order) => orderDetails(db, order))) });
 }
 
-export async function adminOrders(db: D1Database) {
-  const rows = await all<OrderRow>(db, 'SELECT * FROM "Order" ORDER BY "createdAt" DESC LIMIT 200');
+export async function adminOrders(db: D1Database, view: "active" | "archived" | "all" = "active") {
+  const where = view === "archived" ? 'WHERE "archivedAt" IS NOT NULL' : view === "active" ? 'WHERE "archivedAt" IS NULL' : "";
+  const rows = await all<OrderRow>(db, `SELECT * FROM "Order" ${where} ORDER BY "createdAt" DESC ${view === "all" ? "" : "LIMIT 500"}`);
   return json(await Promise.all(rows.map((order) => orderDetails(db, order))));
+}
+
+export async function setOrderArchive(db: D1Database, adminId: string, orderId: string, archived: boolean) {
+  const order = await first<OrderRow & { archivedAt: string | null }>(db, 'SELECT * FROM "Order" WHERE "id" = ?', orderId);
+  if (!order) throw new ApiError(404, "Order not found.");
+  if (archived && !["cancelled", "delivered"].includes(order.status)) throw new ApiError(409, "Only cancelled or delivered orders can be archived.");
+  if (Boolean(order.archivedAt) === archived) return json(await orderDetails(db, order));
+  const stamp = archived ? new Date().toISOString() : null;
+  const results = await db.batch([
+    db.prepare('UPDATE "Order" SET "archivedAt" = ?, "updatedAt" = ? WHERE "id" = ?').bind(stamp, new Date().toISOString(), orderId),
+    db.prepare('INSERT INTO "AuditLog" ("id", "adminId", "action", "target", "createdAt") VALUES (?, ?, ?, ?, ?)').bind(id(), adminId, archived ? "order.archived" : "order.restored", orderId, new Date().toISOString()),
+  ]);
+  if (!results.length) throw new ApiError(500, "Order could not be updated.");
+  return json(await orderDetails(db, { ...order, archivedAt: stamp }));
 }
 
 const transitions: Record<string, string[]> = { pending: ["confirmed", "cancelled"], confirmed: ["packed", "cancelled"], packed: ["shipped", "cancelled"], shipped: ["delivered"], delivered: [], cancelled: [] };

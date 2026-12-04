@@ -49,6 +49,21 @@ async function send(env: Env, message: Message) {
   }
 }
 
+export function emailStatus(env: Env) {
+  return {
+    provider: "Resend HTTPS",
+    configured: Boolean(env.RESEND_API_KEY && env.EMAIL_FROM && env.STORE_NOTIFICATION_EMAIL),
+    sender: env.EMAIL_FROM || "",
+    recipient: env.STORE_NOTIFICATION_EMAIL || "",
+  };
+}
+
+export async function sendTestEmail(env: Env) {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !env.STORE_NOTIFICATION_EMAIL)
+    throw new Error("Set RESEND_API_KEY, EMAIL_FROM and STORE_NOTIFICATION_EMAIL before sending a test email.");
+  await send(env, { to: env.STORE_NOTIFICATION_EMAIL, subject: "Almost Formal email test", text: "Your store email connection is working. This message was sent from the admin settings test." });
+}
+
 function itemLines(order: OrderForEmail) {
   return order.items
     .map(

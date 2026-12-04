@@ -134,6 +134,7 @@ model Order {
   addressId String
   address Address @relation(fields: [addressId], references: [id])
   status String @default("pending")
+  archivedAt DateTime?
   subtotal Int
   shipping Int
   total Int
@@ -144,6 +145,7 @@ model Order {
   payment Payment?
   shipment Shipment?
   @@index([status, createdAt])
+  @@index([archivedAt, createdAt])
 }
 model OrderItem {
   id String @id @default(cuid())

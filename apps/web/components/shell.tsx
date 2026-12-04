@@ -52,6 +52,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.theme = next;
     localStorage.setItem("almost-formal-theme", next);
   };
+  if (pathname.startsWith("/admin")) {
+    return <main id="main" className="admin-shell">{children}</main>;
+  }
   return (
     <>
       <a className="skip-link" href="#main">
