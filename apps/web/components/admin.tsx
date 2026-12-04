@@ -35,6 +35,7 @@ type Customer = {
   orders: { id: string; number: string; total: number; status: string }[];
 };
 type BlogPost = { id: string; title: string; slug: string; summary: string; body: string; coverUrl: string; published: number };
+const tieLabel = (sku?: string) => { const number = /^AF-TIE-(\d+)$/.exec(sku || "")?.[1]; return number ? `Tie ${number}` : sku || "Tie number pending"; };
 type EmailStatus = { provider: string; configured: boolean; sender: string; recipient: string };
 const emptyProduct = {
   title: "",
@@ -88,6 +89,7 @@ export function Admin() {
     queryFn: () => api<Product[]>("/admin/products"),
     enabled: auth && tab === "Products",
   });
+  const nextNumber = useQuery({ queryKey: ["admin-next-tie-number"], queryFn: () => api<{ nextTieNumber: number }>("/admin/products/next-number"), enabled: auth && tab === "Products" });
   const orders = useQuery({
     queryKey: ["admin-orders", orderView],
     queryFn: () => api<Order[]>(`/admin/orders?view=${orderView}`),
@@ -216,7 +218,7 @@ export function Admin() {
         const safe = /^[=+@-]/.test(raw.trimStart()) ? `'${raw}` : raw;
         return `"${safe.replaceAll('"', '""')}"`;
       };
-      const table = [["Order ID", "Order", "Placed at", "Status", "Archived at", "Customer", "Email", "Phone", "Address", "City", "State", "Postal code", "Subtotal PKR", "Shipping PKR", "Total PKR", "Payment method", "Payment status", "Carrier", "Tracking number", "Items", "Note"], ...rows.map((o) => [o.id, o.number, o.createdAt, o.status, o.archivedAt || "", o.address.name, o.address.email, o.address.phone, o.address.line1, o.address.city, o.address.state, o.address.postalCode, o.subtotal / 100, o.shipping / 100, o.total / 100, o.payment?.method || "", o.payment?.status || "", o.shipment?.carrier || "", o.shipment?.trackingNumber || "", o.items.map((item) => `${item.title} x ${item.quantity}`).join("; "), o.note])];
+      const table = [["Order ID", "Order", "Placed at", "Status", "Archived at", "Customer", "Email", "Phone", "Address", "City", "State", "Postal code", "Subtotal PKR", "Shipping PKR", "Total PKR", "Payment method", "Payment status", "Carrier", "Tracking number", "Items", "Note"], ...rows.map((o) => [o.id, o.number, o.createdAt, o.status, o.archivedAt || "", o.address.name, o.address.email, o.address.phone, o.address.line1, o.address.city, o.address.state, o.address.postalCode, o.subtotal / 100, o.shipping / 100, o.total / 100, o.payment?.method || "", o.payment?.status || "", o.shipment?.carrier || "", o.shipment?.trackingNumber || "", o.items.map((item) => `${tieLabel(item.sku)} · ${item.title} x ${item.quantity}`).join("; "), o.note])];
       const blob = new Blob(["\uFEFF", table.map((row) => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -418,7 +420,7 @@ export function Admin() {
                       <td className="admin-product-name">
                         <button type="button" className="admin-product-title" onClick={() => openProductEditor(p)}>{p.title}</button>
                         <br />
-                        {p.sku}
+                        {tieLabel(p.sku)}
                       </td>
                       <td className="admin-product-price">{p.discountPercent > 0 ? <><del>{money(p.price)}</del> {money(salePrice(p))} ({p.discountPercent}% off)</> : money(p.price)}</td>
                       <td className="admin-product-sold"><label className="admin-checkbox-label"><input type="checkbox" aria-label={`Mark ${p.title} sold`} checked={p.stock === 0} disabled={busy} onChange={(e) => void mutate(`/admin/products/${p.id}`, "PATCH", { stock: e.target.checked ? 0 : 1 })} /> Sold</label></td>
@@ -564,7 +566,7 @@ export function Admin() {
                       <td>
                         {m.product.title}
                         <br />
-                        <small>{m.product.sku}</small>
+                        <small>{tieLabel(m.product.sku)}</small>
                       </td>
                       <td>
                         {m.delta > 0 ? "+" : ""}
@@ -698,6 +700,7 @@ export function Admin() {
           <ProductEditor
             key={editId || "new"}
             initial={editor}
+            nextTieNumber={nextNumber.data?.nextTieNumber}
             saveError={error}
             categories={categories.data || []}
             csrf={headers}
@@ -771,6 +774,7 @@ function OrderTable({ orders }: { orders: Order[] }) {
           <tr>
             <th>Order</th>
             <th>Customer</th>
+            <th>Ties</th>
             <th>Total</th>
             <th>Status</th>
           </tr>
@@ -780,6 +784,7 @@ function OrderTable({ orders }: { orders: Order[] }) {
             <tr key={o.id}>
               <td>{o.number}</td>
               <td>{o.address.name}</td>
+              <td>{o.items.map((item) => `${tieLabel(item.sku)} · ${item.title}`).join("; ")}</td>
               <td>{money(o.total)}</td>
               <td>
                 <span className="status-badge">{o.status}</span>
@@ -832,7 +837,7 @@ function AdminOrder({
         {o.address.line1}, {o.address.city}, {o.address.state}{" "}
         {o.address.postalCode}
       </p>
-      <p>{o.items.map((i) => `${i.title} × ${i.quantity}`).join(" · ")}</p>
+      <p>{o.items.map((i) => `${tieLabel(i.sku)} · ${i.title} × ${i.quantity}`).join(" · ")}</p>
       {o.note && <p>Note: {o.note}</p>}
       <p>{o.payment?.method === "manual_online" ? "Online bank transfer or wallet" : "Cash on delivery"} · {o.payment?.status}</p>
       {o.status === "packed" && (
@@ -894,6 +899,7 @@ function AdminOrder({
 }
 function ProductEditor({
   initial,
+  nextTieNumber,
   categories,
   csrf,
   busy,
@@ -902,6 +908,7 @@ function ProductEditor({
 }: {
   saveError: string;
   initial: Editable;
+  nextTieNumber?: number;
   categories: Category[];
   csrf: Record<string, string>;
   busy: boolean;
@@ -962,10 +969,7 @@ function ProductEditor({
           </label>
         </div>
         <div className="form-row">
-          <label>
-            SKU
-            <input name="sku" required defaultValue={initial.sku} />
-          </label>
+          <div className="admin-tie-number-preview"><strong>{initial.sku ? tieLabel(initial.sku) : nextTieNumber ? `Tie ${nextTieNumber}` : "Next tie number loading…"}</strong><small>{initial.sku ? "Internal tie number" : "Assigned automatically when saved"}</small></div>
           <label>
             Category
             <select name="category" defaultValue={initial.category}>

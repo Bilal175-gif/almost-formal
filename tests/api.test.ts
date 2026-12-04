@@ -89,7 +89,7 @@ test("product retrieval, search and filters use database records", async () => {
   const miss = await request(app).get("/api/products?pattern=Paisley");
   assert.equal(miss.body.total, 0);
   const detail = await request(app).get(`/api/products/${p.slug}`);
-  assert.equal(detail.body.sku, p.sku);
+  assert.equal(detail.body.sku, undefined);
   const filters = await request(app).get("/api/product-filters");
   assert.equal(filters.status, 200);
   assert.ok(filters.body.colors.includes("Green"));
@@ -126,7 +126,7 @@ test("order is saved with snapshots, server prices, stock deduction and scoped a
     .send({ ...payload(p.id), total: 1 });
   assert.equal(r.status, 201);
   assert.equal(r.body.total, 154000);
-  assert.equal(r.body.items[0].sku, p.sku);
+  assert.equal(r.body.items[0].sku, undefined);
   assert.equal(
     (await db.product.findUniqueOrThrow({ where: { id: p.id } })).stock,
     0,
@@ -309,6 +309,7 @@ test("admin authentication, authorization, CSRF and product management", async (
     .set("x-csrf-token", csrf)
     .send(data);
   assert.equal(created.status, 201, JSON.stringify(created.body));
+  assert.match(created.body.sku, /^AF-TIE-\d+$/);
   const changed = await agent
     .patch(`/api/admin/products/${created.body.id}`)
     .set("x-csrf-token", csrf)

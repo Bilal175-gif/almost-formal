@@ -3,7 +3,7 @@ import { all, ApiError, bools, first, json, type D1Database } from "./db";
 
 type ProductRow = Record<string, unknown> & { id: string; slug: string };
 
-async function withImages(db: D1Database, products: ProductRow[]) {
+async function withImages(db: D1Database, products: ProductRow[], includeInternal = false) {
   if (!products.length) return [];
   const placeholders = products.map(() => "?").join(",");
   const images = await all<{ id: string; productId: string; url: string; alt: string; position: number }>(
@@ -12,7 +12,7 @@ async function withImages(db: D1Database, products: ProductRow[]) {
     ...products.map((product) => product.id),
   );
   return products.map((product) => ({
-    ...bools(product, ["featured", "archived"]),
+    ...bools(includeInternal ? product : Object.fromEntries(Object.entries(product).filter(([key]) => key !== "sku")), ["featured", "archived"]),
     images: images.filter((image) => image.productId === product.id),
   }));
 }
@@ -49,7 +49,7 @@ export async function productList(db: D1Database, url: URL) {
   if (q.featured) { where.push('"featured" = ?'); values.push(q.featured === "true" ? 1 : 0); }
   if (q.inStock === "true") where.push('"stock" > 0');
   const filter = where.join(" AND ");
-  const order = q.sort === "price-asc" ? '"price" ASC' : q.sort === "price-desc" ? '"price" DESC' : q.sort === "name" ? '"title" ASC' : '"createdAt" DESC';
+  const order = q.sort === "price-asc" ? '"price" ASC' : q.sort === "price-desc" ? '"price" DESC' : q.sort === "name" ? '"title" ASC' : 'CASE WHEN "sku" GLOB \'AF-TIE-[0-9]*\' THEN CAST(SUBSTR("sku", 8) AS INTEGER) ELSE 0 END DESC, "createdAt" DESC';
   const count = await first<{ total: number }>(db, `SELECT COUNT(*) AS total FROM "Product" WHERE ${filter}`, ...values);
   const products = await all<ProductRow>(db, `SELECT * FROM "Product" WHERE ${filter} ORDER BY ${order} LIMIT ? OFFSET ?`, ...values, q.limit, (q.page - 1) * q.limit);
   return json({ products: await withImages(db, products), total: count?.total || 0, page: q.page, pages: Math.ceil((count?.total || 0) / q.limit) });
@@ -75,7 +75,8 @@ export async function categories(db: D1Database) {
 export async function settings(db: D1Database) {
   const row = await first<Record<string, unknown>>(db, 'SELECT * FROM "StoreSettings" WHERE "id" = ?', "store");
   if (!row) throw new ApiError(503, "Store settings are not initialized.");
-  return json(bools(row, ["codEnabled"]));
+  const { nextTieNumber: _nextTieNumber, ...publicSettings } = row;
+  return json(bools(publicSettings, ["codEnabled"]));
 }
 
 export { withImages };

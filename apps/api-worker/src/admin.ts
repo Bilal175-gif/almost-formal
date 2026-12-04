@@ -5,7 +5,7 @@ import { allowedImageUrl, deleteImage, publicId } from "./media";
 import { orderDetails, type OrderDetails, type OrderRow } from "./orders";
 
 const productSchema = z.object({
-  title: z.string().trim().min(2).max(150), slug: z.string().regex(/^[a-z0-9-]+$/), sku: z.string().min(2).max(60),
+  title: z.string().trim().min(2).max(150), slug: z.string().regex(/^[a-z0-9-]+$/),
   description: z.string().min(10).max(3000), price: z.number().int().positive().max(100000000), discountPercent: z.number().int().min(0).max(99).default(0), stock: z.number().int().min(0).max(10000),
   category: z.string().min(1), pattern: z.string().min(1), color: z.string().min(1), condition: z.enum(["Excellent", "Good", "Worn (character)"]),
   conditionNote: z.string().min(1).max(1000), flaws: z.string().max(1000), length: z.number().positive(), width: z.number().positive(),
@@ -34,7 +34,13 @@ async function cleanupImages(db: D1Database, env: Env, urls: string[]) {
 }
 
 export async function adminProducts(db: D1Database) {
-  return json(await withImages(db, await all(db, 'SELECT * FROM "Product" ORDER BY "createdAt" DESC')));
+  return json(await withImages(db, await all(db, 'SELECT * FROM "Product" ORDER BY CASE WHEN "sku" GLOB \'AF-TIE-[0-9]*\' THEN CAST(SUBSTR("sku", 8) AS INTEGER) ELSE 0 END DESC, "createdAt" DESC'), true));
+}
+
+export async function nextTieNumber(db: D1Database) {
+  const row = await first<{ nextTieNumber: number }>(db, 'SELECT "nextTieNumber" FROM "StoreSettings" WHERE "id" = ?', "store");
+  if (!row) throw new ApiError(503, "Store settings are unavailable.");
+  return json(row);
 }
 
 export async function createProduct(db: D1Database, env: Env, adminId: string, input: unknown) {
@@ -44,17 +50,22 @@ export async function createProduct(db: D1Database, env: Env, adminId: string, i
   const category = await categoryId(db, data.category);
   const productId = id();
   const now = new Date().toISOString();
+  const counter = await first<{ nextTieNumber: number }>(db, 'SELECT "nextTieNumber" FROM "StoreSettings" WHERE "id" = ?', "store");
+  if (!counter) throw new ApiError(503, "Tie number sequence is unavailable.");
+  const sku = `AF-TIE-${counter.nextTieNumber}`;
   const fields = ["id", "slug", "sku", "title", "description", "price", "discountPercent", "stock", "pattern", "color", "condition", "conditionNote", "flaws", "length", "width", "material", "era", "category", "featured", "archived", "createdAt", "updatedAt"];
-  const values = fields.map((field) => field === "id" ? productId : field === "createdAt" || field === "updatedAt" ? now : field === "featured" || field === "archived" ? Number(Boolean(data[field])) : data[field as keyof ProductInput]);
+  const values = fields.map((field) => field === "id" ? productId : field === "sku" ? sku : field === "createdAt" || field === "updatedAt" ? now : field === "featured" || field === "archived" ? Number(Boolean(data[field as keyof ProductInput])) : data[field as keyof ProductInput]);
   const stmts = [
-    statement(db, `INSERT INTO "Product" (${fields.map((field) => `"${field}"`).join(",")}) VALUES (${fields.map(() => "?").join(",")})`, ...values),
+    statement(db, 'UPDATE "StoreSettings" SET "nextTieNumber" = "nextTieNumber" + 1 WHERE "id" = ? AND "nextTieNumber" = ?', "store", counter.nextTieNumber),
+    statement(db, `INSERT INTO "Product" (${fields.map((field) => `"${field}"`).join(",")}) SELECT ${fields.map(() => "?").join(",")} WHERE (SELECT "nextTieNumber" FROM "StoreSettings" WHERE "id" = 'store') = ?`, ...values, counter.nextTieNumber + 1),
     statement(db, 'INSERT INTO "ProductCategory" ("productId", "categoryId") VALUES (?, ?)', productId, category),
     statement(db, 'INSERT INTO "InventoryMovement" ("id", "productId", "delta", "reason", "createdAt") VALUES (?, ?, ?, ?, ?)', id(), productId, data.stock, "Admin created product", now),
     statement(db, 'INSERT INTO "AuditLog" ("id", "adminId", "action", "target", "createdAt") VALUES (?, ?, ?, ?, ?)', id(), adminId, "product.create", productId, now),
   ];
   for (const [position, url] of data.imageUrls.entries()) stmts.push(statement(db, 'INSERT INTO "ProductImage" ("id", "productId", "url", "alt", "position") VALUES (?, ?, ?, ?, ?)', id(), productId, url, data.title, position));
-  await db.batch(stmts);
-  return json((await withImages(db, [await first(db, 'SELECT * FROM "Product" WHERE "id" = ?', productId) as { id: string; slug: string }]))[0], 201);
+  try { await db.batch(stmts); }
+  catch { throw new ApiError(409, "Product details or tie number changed. Refresh and try again."); }
+  return json((await withImages(db, [await first(db, 'SELECT * FROM "Product" WHERE "id" = ?', productId) as { id: string; slug: string }], true))[0], 201);
 }
 
 export async function updateProduct(db: D1Database, env: Env, adminId: string, productId: string, input: unknown, ctx: ExecutionContextLike) {
@@ -82,7 +93,7 @@ export async function updateProduct(db: D1Database, env: Env, adminId: string, p
   }
   await db.batch(stmts);
   if (data.imageUrls) ctx.waitUntil(cleanupImages(db, env, oldImages.map((image) => image.url).filter((url) => !data.imageUrls!.includes(url))));
-  return json((await withImages(db, [await first(db, 'SELECT * FROM "Product" WHERE "id" = ?', productId) as { id: string; slug: string }]))[0]);
+  return json((await withImages(db, [await first(db, 'SELECT * FROM "Product" WHERE "id" = ?', productId) as { id: string; slug: string }], true))[0]);
 }
 
 export async function removeProduct(db: D1Database, env: Env, adminId: string, productId: string, ctx: ExecutionContextLike) {

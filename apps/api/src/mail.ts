@@ -98,7 +98,7 @@ export async function sendOrderPlaced(order: OrderDetails) {
           `Total: Rs. ${(order.total / 100).toLocaleString("en-PK")}`,
           `Payment: ${order.payment?.method === "manual_online" ? "online bank transfer or wallet (pending)" : "cash on delivery"}`,
           "",
-          items,
+          order.items.map((item) => `${item.sku} · ${item.title} × ${item.quantity}`).join("\n"),
         ].join("\n"),
       }),
     );

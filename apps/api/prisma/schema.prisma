@@ -196,6 +196,7 @@ model StoreSettings {
   instagram String @default("")
   shipping Int @default(25000)
   codEnabled Boolean @default(true)
+  nextTieNumber Int @default(1)
   announcement String @default("ONE-OF-ONE FINDS. FRESH DROPS.")
 }
 model AuditLog {

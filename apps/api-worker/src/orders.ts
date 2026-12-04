@@ -12,7 +12,7 @@ export type OrderRow = Record<string, unknown> & {
 };
 type Item = { productId: string; quantity: number };
 export type OrderDetails = OrderRow & {
-  items: Array<{ title: string; quantity: number; price: number }>;
+  items: Array<{ title: string; sku: string; quantity: number; price: number }>;
   address: { name: string; email: string; phone: string; line1: string; city: string; state: string; postalCode: string } | null;
   payment: { method: string; status: string } | null;
   shipment: { carrier: string | null; trackingNumber: string | null } | null;
@@ -20,13 +20,15 @@ export type OrderDetails = OrderRow & {
 
 export async function orderDetails(db: D1Database, order: OrderRow): Promise<OrderDetails> {
   const [items, address, payment, shipment] = await Promise.all([
-    all<{ title: string; quantity: number; price: number }>(db, 'SELECT * FROM "OrderItem" WHERE "orderId" = ? ORDER BY "rowid"', order.id),
+    all<{ title: string; sku: string; quantity: number; price: number }>(db, 'SELECT * FROM "OrderItem" WHERE "orderId" = ? ORDER BY "rowid"', order.id),
     first<{ name: string; email: string; phone: string; line1: string; city: string; state: string; postalCode: string }>(db, 'SELECT * FROM "Address" WHERE "id" = ?', order.addressId),
     first<{ method: string; status: string }>(db, 'SELECT * FROM "Payment" WHERE "orderId" = ?', order.id),
     first<{ carrier: string | null; trackingNumber: string | null }>(db, 'SELECT * FROM "Shipment" WHERE "orderId" = ?', order.id),
   ]);
   return { ...order, items, address, payment, shipment };
 }
+
+const publicOrder = (order: OrderDetails) => ({ ...order, items: order.items.map(({ sku: _sku, ...item }) => item) });
 
 export async function createOrder(
   db: D1Database,
@@ -40,7 +42,7 @@ export async function createOrder(
   const previous = await first<OrderRow>(db, 'SELECT * FROM "Order" WHERE "idempotencyKey" = ?', data.idempotencyKey);
   if (previous) {
     if (previous.requestHash !== hash) throw new ApiError(409, "Checkout details changed. Please start a new checkout.");
-    return json(await orderDetails(db, previous), 201);
+    return json(publicOrder(await orderDetails(db, previous)), 201);
   }
   const settings = await first<{ shipping: number; codEnabled: number }>(db, 'SELECT "shipping", "codEnabled" FROM "StoreSettings" WHERE "id" = ?', "store");
   if (!settings) throw new ApiError(500, "Store settings are unavailable.");
@@ -79,7 +81,7 @@ export async function createOrder(
     const concurrent = await first<OrderRow>(db, 'SELECT * FROM "Order" WHERE "idempotencyKey" = ?', data.idempotencyKey);
     if (concurrent) {
       if (concurrent.requestHash !== hash) throw new ApiError(409, "Checkout details changed. Please start a new checkout.");
-      return json(await orderDetails(db, concurrent), 201);
+      return json(publicOrder(await orderDetails(db, concurrent)), 201);
     }
     console.error("D1 checkout batch failed", error);
     throw new ApiError(409, "A product changed during checkout. Please refresh your bag and retry.");
@@ -88,12 +90,12 @@ export async function createOrder(
   if (!created) throw new ApiError(500, "Order was saved but could not be loaded.");
   const details = await orderDetails(db, created);
   onCreated?.(details);
-  return json(details, 201);
+  return json(publicOrder(details), 201);
 }
 
 export async function getOrder(db: D1Database, lookup: string, accessToken: string | null) {
   if (!accessToken || accessToken.length !== 64) throw new ApiError(400, "Enter a valid order access code.");
   const order = await first<OrderRow>(db, 'SELECT * FROM "Order" WHERE ("id" = ? OR "number" = ?) AND "accessToken" = ?', lookup, lookup, accessToken);
   if (!order) throw new ApiError(404, "Order not found. Check your order number and access code.");
-  return json(await orderDetails(db, order));
+  return json(publicOrder(await orderDetails(db, order)));
 }

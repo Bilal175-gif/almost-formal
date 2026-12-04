@@ -5,7 +5,7 @@ import { login, logout, me, requireAdmin } from "./auth";
 import { createOrder, getOrder } from "./orders";
 import { uploadImage } from "./media";
 import { emailStatus, sendContactNotification, sendOrderCreated, sendOrderStatus, sendTestEmail } from "./email";
-import { adminOrders, adminProducts, createCategory, createProduct, customers, dashboard, inventory, markOnlinePaymentReceived, messages, removeProduct, setOrderArchive, updateOrderStatus, updateProduct, updateSettings, type ExecutionContextLike } from "./admin";
+import { adminOrders, adminProducts, createCategory, createProduct, customers, dashboard, inventory, markOnlinePaymentReceived, messages, nextTieNumber, removeProduct, setOrderArchive, updateOrderStatus, updateProduct, updateSettings, type ExecutionContextLike } from "./admin";
 import { post, posts, savePost } from "./editorial";
 
 async function limit(env: Env, request: Request, key: string, max: number, windowMs: number) {
@@ -77,6 +77,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContextLike) {
     if (adminPost && method === "PATCH") return savePost(db, await parseJson(request), adminPost[1]);
     if (path === "/api/admin/dashboard" && method === "GET") return dashboard(db);
     if (path === "/api/admin/products" && method === "GET") return adminProducts(db);
+    if (path === "/api/admin/products/next-number" && method === "GET") return nextTieNumber(db);
     if (path === "/api/admin/products" && method === "POST") return createProduct(db, env, admin.adminId, await parseJson(request));
     const adminProduct = /^\/api\/admin\/products\/([^/]+)$/.exec(path);
     if (adminProduct && method === "PATCH") return updateProduct(db, env, admin.adminId, adminProduct[1], await parseJson(request), ctx);

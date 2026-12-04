@@ -31,6 +31,7 @@ export type Order = {
   items: {
     id: string;
     title: string;
+    sku?: string;
     price: number;
     quantity: number;
     image: string;

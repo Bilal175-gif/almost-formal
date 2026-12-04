@@ -15,6 +15,7 @@ const migrations = await Promise.all([
   readFile(new URL("../migrations/0002_worker_hardening.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0004_product_discount.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0005_order_archive.sql", import.meta.url), "utf8"),
+  readFile(new URL("../migrations/0006_tie_number_sequence.sql", import.meta.url), "utf8"),
 ]);
 const originalFetch = globalThis.fetch;
 const originalConsoleError = console.error;
@@ -275,6 +276,7 @@ test("checkout preserves idempotency, reserves stock once, and sends notificatio
   const first = await createOrder(key);
   assert.equal(first.status, 201);
   const order = await first.json();
+  assert.equal(order.items[0].sku, undefined);
   assert.equal(order.total, 154000);
   assert.equal(sqlite.prepare('SELECT "stock" FROM "Product" WHERE "id" = ?').get("product-1").stock, 1);
   const replay = await createOrder(key);
@@ -371,6 +373,10 @@ test("catalog, newsletter, customer, inventory, settings, and product admin endp
   });
   assert.equal(product.status, 201);
   const createdProduct = await product.json();
+  assert.equal(createdProduct.sku, "AF-TIE-1");
+  assert.equal((await (await request("/api/admin/products/next-number", { cookie: session.cookie })).json()).nextTieNumber, 2);
+  assert.equal((await (await request("/api/products/created-test-tie")).json()).sku, undefined);
+  assert.equal((await (await request("/api/settings")).json()).nextTieNumber, undefined);
   const updated = await request(`/api/admin/products/${createdProduct.id}`, {
     method: "PATCH",
     body: { stock: 5 },
@@ -398,6 +404,7 @@ test("catalog, newsletter, customer, inventory, settings, and product admin endp
     csrfToken: session.csrfToken,
   });
   assert.equal(deleted.status, 200);
+  assert.equal((await (await request("/api/admin/products/next-number", { cookie: session.cookie })).json()).nextTieNumber, 2);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM "Product" WHERE "id" = ?').get(createdProduct.id).count, 0);
   await drainWaitUntil();
 });

@@ -2507,6 +2507,9 @@ td select {
 .admin-settings-email dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 20px 0; }
 .admin-settings-email dt { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .admin-settings-email dd { margin: 4px 0 0; overflow-wrap: anywhere; font-weight: 600; }
+.admin-tie-number-preview { display: flex; flex-direction: column; justify-content: center; min-width: 145px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 7px; background: color-mix(in srgb, var(--cream) 88%, white); }
+.admin-tie-number-preview strong { color: var(--forest); font-size: 16px; }
+.admin-tie-number-preview small { color: var(--muted); font-size: 11px; margin-top: 3px; }
 @media (max-width: 650px) { .admin-settings-grid, .admin-settings-email dl { grid-template-columns: 1fr; } .admin-toolbar { flex-wrap: wrap; } .admin-toolbar strong { width: 100%; } }
 .admin-order {
   border: 1px solid var(--line);

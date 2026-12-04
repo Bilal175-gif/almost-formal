@@ -207,7 +207,6 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
               <summary>The little details & visible flaws</summary>
               <p>{p.flaws}</p>
               <p>
-                SKU: {p.sku}.{" "}
                 {p.era ? `Era: ${p.era}.` : "Era has not been verified."}
               </p>
             </details>

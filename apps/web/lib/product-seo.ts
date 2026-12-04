@@ -12,7 +12,6 @@ export function productStructuredData(product: Product) {
       name: product.title,
       description: product.description,
       image,
-      sku: product.sku || undefined,
       url,
       offers: {
         "@type": "Offer",

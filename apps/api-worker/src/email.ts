@@ -20,7 +20,7 @@ type OrderForEmail = {
   total: number;
   payment: { method: string; status: string } | null;
   address: Address | null;
-  items: Array<{ title: string; quantity: number; price: number }>;
+  items: Array<{ title: string; sku?: string; quantity: number; price: number }>;
   shipment: { carrier: string | null; trackingNumber: string | null } | null;
 };
 
@@ -108,7 +108,7 @@ export async function sendOrderCreated(env: Env, order: OrderForEmail) {
           `Total: Rs. ${(order.total / 100).toLocaleString("en-PK")}`,
           `Payment: ${order.payment?.method === "manual_online" ? "online bank transfer or wallet (pending)" : "cash on delivery"}`,
           "",
-          items,
+          order.items.map((item) => `${item.sku || "Tie"} · ${item.title} × ${item.quantity}`).join("\n"),
         ].join("\n"),
       }),
     );

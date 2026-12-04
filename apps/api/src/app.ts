@@ -129,6 +129,7 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
   next();
 };
 const images = { images: { orderBy: { position: "asc" as const } } };
+const publicOrder = <T extends { items: { sku: string }[] }>(order: T) => ({ ...order, items: order.items.map(({ sku: _sku, ...item }) => item) });
 const publicCacheTtl = Number(process.env.PUBLIC_CACHE_TTL_SECONDS ?? 30);
 app.use(
   publicCache(
@@ -197,7 +198,7 @@ app.get("/api/products", async (req, res) => {
     db.product.count({ where }),
   ]);
   res.json({
-    products,
+    products: products.map(({ sku: _sku, ...product }) => product),
     total,
     page: q.page,
     pages: Math.ceil(total / q.limit),
@@ -236,7 +237,8 @@ app.get("/api/products/:slug", async (req, res) => {
   });
   if (!p || p.archived)
     throw new HttpError(404, "This find is no longer available.");
-  res.json(p);
+  const { sku: _sku, ...publicProduct } = p;
+  res.json(publicProduct);
 });
 app.get("/api/categories", async (_req, res) =>
   res.json(
@@ -245,21 +247,20 @@ app.get("/api/categories", async (_req, res) =>
     }),
   ),
 );
-app.get("/api/settings", async (_req, res) =>
-  res.json(
-    await db.storeSettings.findUniqueOrThrow({ where: { id: "store" } }),
-  ),
-);
+app.get("/api/settings", async (_req, res) => {
+  const { nextTieNumber: _nextTieNumber, ...publicSettings } = await db.storeSettings.findUniqueOrThrow({ where: { id: "store" } });
+  res.json(publicSettings);
+});
 app.post(
   "/api/orders",
   rateLimit({ windowMs: 60000, limit: 15 }),
   async (req, res) =>
     res.status(201).json(
-      await createOrder(req.body, (order) => {
+      publicOrder(await createOrder(req.body, (order) => {
         void sendOrderPlaced(order).catch((error) =>
           console.error("SMTP order email failed:", error),
         );
-      }),
+      })),
     ),
 );
 app.get("/api/orders/:id", async (req, res) => {
@@ -276,7 +277,7 @@ app.get("/api/orders/:id", async (req, res) => {
       404,
       "Order not found. Check your order number and access code.",
     );
-  res.set("Cache-Control", "no-store").json(order);
+  res.set("Cache-Control", "no-store").json(publicOrder(order));
 });
 app.post(
   "/api/newsletter",
@@ -416,18 +417,18 @@ app.get("/api/admin/dashboard", async (_req, res) => {
     recent,
   });
 });
-app.get("/api/admin/products", async (_req, res) =>
-  res.json(
-    await db.product.findMany({
-      include: images,
-      orderBy: { createdAt: "desc" },
-    }),
-  ),
-);
+app.get("/api/admin/products", async (_req, res) => {
+  const products = await db.product.findMany({ include: images });
+  res.json(products.sort((a, b) => tieNumber(b.sku) - tieNumber(a.sku) || b.createdAt.getTime() - a.createdAt.getTime()));
+});
+app.get("/api/admin/products/next-number", async (_req, res) => {
+  const store = await db.storeSettings.findUniqueOrThrow({ where: { id: "store" }, select: { nextTieNumber: true } });
+  res.json(store);
+});
+const tieNumber = (sku: string) => Number(/^AF-TIE-(\d+)$/.exec(sku)?.[1] || 0);
 const productSchema = z.object({
   title: z.string().trim().min(2).max(150),
   slug: z.string().regex(/^[a-z0-9-]+$/),
-  sku: z.string().min(2).max(60),
   description: z.string().min(10).max(3000),
   price: z.number().int().positive().max(100000000), discountPercent: z.number().int().min(0).max(99).default(0),
   stock: z.number().int().min(0).max(10000),
@@ -471,9 +472,11 @@ app.post("/api/admin/products", async (req, res) => {
       where: { name: data.category },
     });
     if (!category) throw new HttpError(400, "Choose an existing category.");
+    const sequence = await tx.storeSettings.update({ where: { id: "store" }, data: { nextTieNumber: { increment: 1 } }, select: { nextTieNumber: true } });
     const p = await tx.product.create({
       data: {
         ...data,
+        sku: `AF-TIE-${sequence.nextTieNumber - 1}`,
         images: {
           create: imageUrls.map((url, position) => ({
             url,

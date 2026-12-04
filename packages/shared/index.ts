@@ -27,7 +27,7 @@ export type AddressInput = z.infer<typeof addressSchema>;
 export type Product = {
   id: string;
   slug: string;
-  sku: string;
+  sku?: string;
   title: string;
   description: string;
   price: number;
