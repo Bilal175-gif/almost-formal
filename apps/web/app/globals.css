@@ -25,6 +25,31 @@
 html {
   scroll-behavior: smooth;
 }
+.home-intro { position: relative; overflow: hidden; background: #e8ddc6; color: #173c32; }
+.home-intro-inner { max-width: 900px; margin: auto; padding: 48px 24px; text-align: center; }
+.home-intro h1 { max-width: 800px; margin: 12px auto; font: 700 clamp(32px, 4vw, 58px)/1.08 var(--condensed); text-wrap: balance; }
+.home-intro p { margin: 0 auto 18px; font-size: 17px; }
+.home-intro .button { min-height: 44px; }
+.home-trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 24px; padding: 11px 16px; background: var(--forest); color: #fffaf0; font-size: 12px; text-align: center; }
+.home-trust span + span::before { content: '·'; margin-right: 24px; }
+.home-marquee { overflow: hidden; background: #f0b64e; color: #173c32; font: 700 14px var(--condensed); letter-spacing: .12em; white-space: nowrap; }
+.home-marquee > div { width: max-content; padding: 7px 0; animation: home-marquee 35s linear infinite; }
+.home-marquee:hover > div { animation-play-state: paused; }
+@keyframes home-marquee { to { transform: translateX(-50%); } }
+.home-editorial { max-width: 1000px; margin: 38px auto; padding: clamp(22px, 5vw, 48px); }
+.home-editorial h2 { font: 700 clamp(28px, 4vw, 42px) var(--condensed); }
+.home-editorial p { max-width: 75ch; font-size: 15px; line-height: 1.75; }
+@media (max-width: 640px) {
+  .home-intro { min-height: min(540px, calc(100svh - 96px)); display: flex; align-items: flex-end; background: linear-gradient(180deg, rgba(12,39,32,.1) 8%, rgba(12,39,32,.9) 100%), url('/images/hero.webp') 55% 42% / cover; color: white; }
+  .home-intro-inner { width: 100%; padding: 34px 20px 38px; text-align: left; }
+  .home-intro h1 { margin: 8px 0; font-size: clamp(30px, 8vw, 42px); max-width: 16ch; }
+  .home-intro p { font-size: 15px; }
+  .home-intro .button { display: inline-flex; min-height: 48px; align-items: center; }
+  .home-trust { gap: 5px 12px; font-size: 11px; }
+  .home-trust span + span::before { margin-right: 12px; }
+  .home-editorial { margin: 18px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .home-marquee > div { animation: none; } }
 body {
   margin: 0;
   background: var(--cream);

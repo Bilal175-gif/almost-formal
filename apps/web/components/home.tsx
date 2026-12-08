@@ -183,9 +183,27 @@ export function SocialGallery() {
 export default function HomePage({ featured }: { featured?: { products: Product[]; total: number; pages: number; page: number } }) {
   return (
     <>
+      <section className="home-intro" aria-labelledby="home-title">
+        <div className="home-intro-inner">
+          <span className="eyebrow">ONE OF ONE · HANDPICKED. NEVER ORDINARY.</span>
+          <h1 id="home-title">Curated Vintage &amp; Patterned Neckties in Pakistan</h1>
+          <p>One tie. One story. Make it yours.</p>
+          <Link className="button" href="/shop">Shop the drop <ArrowRight size={18} /></Link>
+        </div>
+      </section>
+      <div className="home-trust" aria-label="Shopping information">
+        <span>Cash on Delivery</span><span>Delivery across Pakistan</span><span>One of One — when it’s gone, it’s gone</span><span>Easy exchange within 3 days</span>
+      </div>
+      <div className="home-marquee" aria-label="One of One, Handpicked, Never Ordinary, COD available"><div aria-hidden="true">{Array.from({ length: 4 }, (_, i) => <span key={i}>ONE OF ONE ✦ HANDPICKED ✦ NEVER ORDINARY ✦ COD AVAILABLE ✦ </span>)}</div></div>
       <MobileDiscovery />
-      <h1 className="sr-only">One-of-one patterned neckties in Pakistan</h1>
       <Featured initial={featured} />
+      <section className="home-editorial paper">
+        <h2>One of One, chosen in Lahore</h2>
+        <p>Almost Formal is a Lahore-based collection of individual neckties, chosen for people who want a detail that feels like their own. Each listing shows the actual tie you can buy. When a one-of-one piece sells, it stays visible as sold, so you can still see its pattern and look for something with a similar feel. We do not promise another copy of a piece we cannot replace.</p>
+        <p>The current drop includes patterned ties with stripes, paisley, geometric shapes, florals and other distinctive designs. Colours and patterns vary from one find to the next. Browse the product photographs and read the condition notes before choosing; the details matter, especially when a tie has already lived a story. Measurements appear on individual listings where recorded. We state fabric or era only when we can verify it, and we describe visible wear rather than hiding it behind a polished photograph.</p>
+        <p>Looking for a wedding tie, an office detail, or a gift with personality? Start with the colours you already wear, then pick a pattern that adds character without competing with the rest of your outfit. A deeper colour can settle a brighter shirt, while a smaller pattern can bring interest to a simple suit. There is no single right way to wear a tie; the best choice is one you will actually enjoy wearing.</p>
+        <p>We pack orders in Lahore and deliver across Pakistan. Cash on delivery is available, and delivery charges are shown at checkout before you place an order. Add two ties to your bag and delivery is free. If your order arrives with a problem, our returns policy explains how to request an exchange within three days. Have a question about a particular piece? Use the product page or contact us before ordering. Every good outfit starts with a detail worth noticing.</p>
+      </section>
       <StoryBlock />
       <div className="bottom-collage">
         <div className="not-overdressed sticky-note">

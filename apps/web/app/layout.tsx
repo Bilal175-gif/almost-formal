@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Shop curated, one-of-one patterned neckties in Pakistan. Explore the current collection and find a tie with character.",
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "Almost Formal", title: "Almost Formal | Curated Neckties in Pakistan", description: "One-of-one patterned neckties, chosen with care in Pakistan.", url: "https://almostformal.shop", images: [{ url: "/images/story-cup.webp", alt: "Almost Formal packaging" }] },
+  openGraph: { type: "website", siteName: "Almost Formal", title: "Almost Formal | Curated Neckties in Pakistan", description: "One-of-one patterned neckties, chosen with care in Pakistan.", url: "https://almostformal.shop", images: [{ url: "/images/tie-2.webp", alt: "Patterned tie from the Almost Formal collection" }] },
   robots: { index: true, follow: true },
   other: { "geo.region": "PK", "geo.placename": "Lahore" },
   icons: {
