@@ -128,6 +128,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div>
             <h3>The good stuff</h3>
             <Link href="/shop">Shop the drop</Link>
+            <Link href="/shop/paisley">Paisley ties</Link>
+            <Link href="/shop/striped">Striped ties</Link>
+            <Link href="/shop/floral">Floral ties</Link>
+            <Link href="/shop/geometric">Geometric ties</Link>
+            <Link href="/shop/burgundy">Burgundy ties</Link>
+            <Link href="/shop/navy">Navy ties</Link>
+            <Link href="/shop/wedding-ties">Wedding ties</Link>
+            <Link href="/shop/office-ties">Office ties</Link>
             <Link href="/our-story">Our story</Link>
             <Link href="/blog">Journal</Link>
             <Link href="/care-guide">Care guide</Link>

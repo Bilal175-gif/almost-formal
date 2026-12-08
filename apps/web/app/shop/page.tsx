@@ -3,6 +3,8 @@ import { Collection, ProductSkeletons } from "@/components/products";
 import { catalog } from "@/lib/catalog-server";
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
+import Link from "next/link";
+import { collections } from "@/lib/collections";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const params = await searchParams;
   const page = Number(params.page || 1);
@@ -20,8 +22,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
   const page = Math.max(1, Number(params.page || 1) || 1);
   const initial = await catalog(page, 16);
   return (
-    <Suspense fallback={<ProductSkeletons />}>
+    <><nav className="shop-collection-links paper" aria-label="Shop collections">{Object.entries(collections).map(([slug, collection]) => <Link key={slug} href={`/shop/${slug}`}>{collection.title}</Link>)}</nav><Suspense fallback={<ProductSkeletons />}>
       <Collection initial={initial || undefined} initialPage={page} />
-    </Suspense>
+    </Suspense></>
   );
 }

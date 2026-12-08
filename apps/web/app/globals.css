@@ -48,6 +48,12 @@ html {
 .shop-filters .shop-stock-toggle { display: flex; align-items: center; min-height: 44px; }
 .shop-filters input[type='checkbox'] { width: 20px; height: 20px; }
 .shop-filters-head, .mobile-filter-button, .mobile-show-ties { display: none; }
+.shop-collection-links { display: flex; gap: 10px; flex-wrap: wrap; padding: 18px; }
+.shop-collection-links a { border: 1px solid var(--line); border-radius: 20px; padding: 8px 13px; color: var(--forest); font-size: 13px; }
+.collection-page { padding: clamp(20px, 5vw, 54px); }
+.collection-page header { max-width: 700px; margin: 22px 0 30px; }
+.collection-page h1 { font: 700 clamp(34px, 5vw, 60px)/1.1 var(--condensed); margin: 10px 0; }
+.collection-page-copy { max-width: 800px; margin: 40px 0; font-size: 15px; line-height: 1.75; }
 @media (max-width: 640px) {
   .home-intro { min-height: min(540px, calc(100svh - 96px)); display: flex; align-items: flex-end; background: linear-gradient(180deg, rgba(12,39,32,.1) 8%, rgba(12,39,32,.9) 100%), url('/images/hero.webp') 55% 42% / cover; color: white; }
   .home-intro-inner { width: 100%; padding: 34px 20px 38px; text-align: left; }
@@ -66,6 +72,8 @@ html {
   .shop-filters-head button { min-height: 44px; }
   .shop-filters label { font-size: 16px; }
   .mobile-show-ties { display: inline-flex; justify-content: center; min-height: 48px; }
+  .shop-collection-links { flex-wrap: nowrap; overflow-x: auto; }
+  .shop-collection-links a { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .home-marquee > div { animation: none; } }
 body {
