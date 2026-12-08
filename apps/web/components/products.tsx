@@ -1,7 +1,7 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, Plus, ArrowRight, Search, Eye, Minus } from "lucide-react";
 import type { Product } from "../../../packages/shared";
@@ -201,33 +201,47 @@ export function MobileDiscovery() {
 }
 export function Collection({ wishlist = false, initial, initialPage = 1 }: { wishlist?: boolean; initial?: ProductList; initialPage?: number }) {
   const params = useSearchParams();
+  const router = useRouter();
   const s = useStore();
   const [search, setSearch] = useState(params.get("search") || "");
-  const [debounced, setDebounced] = useState(search);
-  const [sort, setSort] = useState("newest");
-  const [page, setPage] = useState(initialPage);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const sort = params.get("sort") || "newest";
+  const page = Math.max(1, Number(params.get("page") || initialPage) || 1);
+  const filters = useQuery({
+    queryKey: ["product-filters"],
+    queryFn: () => api<{ colors: string[]; patterns: string[] }>("/product-filters"),
+    enabled: !wishlist,
+  });
   const searchMounted = useRef(false);
+  useEffect(() => { setSearch(params.get("search") || ""); }, [params]);
+  const setFilter = useCallback((key: string, value: string) => {
+    const next = new URLSearchParams(params.toString());
+    if (value) next.set(key, value); else next.delete(key);
+    next.delete("page");
+    router.push(`${wishlist ? "/wishlist" : "/shop"}${next.size ? `?${next}` : ""}`);
+  }, [params, router, wishlist]);
+  const pageUrl = (number: number) => {
+    const next = new URLSearchParams(params.toString());
+    if (number > 1) next.set("page", String(number)); else next.delete("page");
+    return `/shop${next.size ? `?${next}` : ""}`;
+  };
   useEffect(() => {
     if (!searchMounted.current) {
       searchMounted.current = true;
       return;
     }
     const t = setTimeout(() => {
-      setDebounced(search);
-      setPage(1);
+      if (search !== (params.get("search") || "")) setFilter("search", search);
     }, 300);
     return () => clearTimeout(t);
-  }, [search]);
-  const query = new URLSearchParams({
-    search: debounced,
-    sort,
-    page: String(page),
-    limit: wishlist ? "100" : "16",
-  });
+  }, [search, params, setFilter]);
+  const query = new URLSearchParams(params.toString());
+  query.set("page", String(page));
+  query.set("limit", wishlist ? "100" : "16");
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["products", query.toString()],
     queryFn: () => api<ProductList>(`/products?${query}`),
-    initialData: !wishlist && page === initialPage && !debounced && sort === "newest" ? initial : undefined,
+    initialData: !wishlist && page === initialPage && !params.toString() ? initial : undefined,
   });
   const products = wishlist
     ? data?.products.filter((p) => s.wishlist.includes(p.id))
@@ -272,10 +286,7 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
             <span className="sr-only">Sort products</span>
             <select
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setFilter("sort", e.target.value === "newest" ? "" : e.target.value)}
             >
               <option value="newest">Sort by: Featured</option>
               <option value="price-asc">Price: Low to high</option>
@@ -284,6 +295,21 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
             </select>
           </label>
         </div>
+        {!wishlist && <>
+          <div className="occasion-chips" aria-label="Shop by occasion">
+            {(["Wedding", "Office", "Gift", "Statement"] as const).map((label) => <button key={label} type="button" className={params.get("occasion") === label.toLowerCase() ? "active" : ""} onClick={() => setFilter("occasion", params.get("occasion") === label.toLowerCase() ? "" : label.toLowerCase())}>{label}</button>)}
+          </div>
+          <button className="mobile-filter-button button outline" type="button" onClick={() => setFiltersOpen(true)}>Filters {Array.from(["color", "pattern", "priceRange", "inStock"]).filter((key) => params.has(key)).length || ""}</button>
+          <div className={`shop-filters ${filtersOpen ? "open" : ""}`} role="region" aria-label="Shop filters">
+            <div className="shop-filters-head"><strong>Find your tie</strong><button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters">Close</button></div>
+            <label>Colour family<select value={params.get("color") || ""} onChange={(e) => setFilter("color", e.target.value)}><option value="">All colours</option>{filters.data?.colors.map((color) => <option key={color} value={color}>{color}</option>)}</select></label>
+            <label>Pattern<select value={params.get("pattern") || ""} onChange={(e) => setFilter("pattern", e.target.value)}><option value="">All patterns</option>{filters.data?.patterns.map((pattern) => <option key={pattern} value={pattern}>{pattern}</option>)}</select></label>
+            <label>Price<select value={params.get("priceRange") || ""} onChange={(e) => setFilter("priceRange", e.target.value)}><option value="">Any price</option><option value="under-750">Under Rs. 750</option><option value="750-1000">Rs. 750–1,000</option><option value="over-1000">Over Rs. 1,000</option></select></label>
+            <label className="shop-stock-toggle"><input type="checkbox" checked={params.get("inStock") === "true"} onChange={(e) => setFilter("inStock", e.target.checked ? "true" : "")} /> Hide sold out</label>
+            <button type="button" className="text-link" onClick={() => { setSearch(""); router.push("/shop"); }}>Clear filters</button>
+            <button type="button" className="button mobile-show-ties" onClick={() => setFiltersOpen(false)}>Show {data?.total ?? ""} ties</button>
+          </div>
+        </>}
         {isPending ? (
           <ProductSkeletons />
         ) : error ? (
@@ -298,11 +324,11 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
             <div className="pagination">
               {data && data.pages > 1 && (
                 <div>
-                  {page === 1 ? <span className="page-button disabled">Previous</span> : <Link className="page-button" href={page === 2 ? "/shop" : `/shop?page=${page - 1}`} onClick={() => setPage(page - 1)}>Previous</Link>}
+                  {page === 1 ? <span className="page-button disabled">Previous</span> : <Link className="page-button" href={pageUrl(page - 1)}>Previous</Link>}
                   <span>
                     {page} / {data.pages}
                   </span>
-                  {page === data.pages ? <span className="page-button disabled">Next</span> : <Link className="page-button" href={`/shop?page=${page + 1}`} onClick={() => setPage(page + 1)}>Next</Link>}
+                  {page === data.pages ? <span className="page-button disabled">Next</span> : <Link className="page-button" href={pageUrl(page + 1)}>Next</Link>}
                 </div>
               )}
             </div>
@@ -325,8 +351,8 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
                 Explore the drop
               </Link>
             ) : (
-              <button className="button" onClick={() => setSearch("")}>
-                Clear search
+              <button className="button" onClick={() => { setSearch(""); router.push("/shop"); }}>
+                Clear filters
               </button>
             )}
           </div>

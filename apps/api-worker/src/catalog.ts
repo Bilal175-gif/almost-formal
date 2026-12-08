@@ -25,6 +25,8 @@ export async function productList(db: D1Database, url: URL) {
     color: z.string().optional(),
     condition: z.string().optional(),
     maxPrice: z.coerce.number().int().min(0).optional(),
+    priceRange: z.enum(["under-750", "750-1000", "over-1000"]).optional(),
+    occasion: z.enum(["wedding", "office", "gift", "statement"]).optional(),
     sort: z.enum(["newest", "price-asc", "price-desc", "name"]).default("newest"),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(12),
@@ -46,10 +48,17 @@ export async function productList(db: D1Database, url: URL) {
     values.push(...entries);
   }
   if (q.maxPrice !== undefined) { where.push('"price" <= ?'); values.push(q.maxPrice); }
+  const sellingPrice = 'CAST(ROUND("price" * (100 - "discountPercent") / 100.0) AS INTEGER)';
+  if (q.priceRange === "under-750") where.push(`${sellingPrice} < 75000`);
+  if (q.priceRange === "750-1000") where.push(`${sellingPrice} BETWEEN 75000 AND 100000`);
+  if (q.priceRange === "over-1000") where.push(`${sellingPrice} > 100000`);
+  if (q.occasion === "wedding") where.push('"pattern" IN (\'Paisley\', \'Floral\')');
+  if (q.occasion === "office") where.push('"pattern" IN (\'Striped\', \'Geometric\', \'Solid\')');
+  if (q.occasion === "statement") where.push('"pattern" IN (\'Abstract\', \'Novelty\', \'Check\')');
   if (q.featured) { where.push('"featured" = ?'); values.push(q.featured === "true" ? 1 : 0); }
   if (q.inStock === "true") where.push('"stock" > 0');
   const filter = where.join(" AND ");
-  const order = q.sort === "price-asc" ? '"price" ASC' : q.sort === "price-desc" ? '"price" DESC' : q.sort === "name" ? '"title" ASC' : 'CASE WHEN "sku" GLOB \'AF-TIE-[0-9]*\' THEN CAST(SUBSTR("sku", 8) AS INTEGER) ELSE 0 END DESC, "createdAt" DESC';
+  const order = q.sort === "price-asc" ? `${sellingPrice} ASC` : q.sort === "price-desc" ? `${sellingPrice} DESC` : q.sort === "name" ? '"title" ASC' : 'CASE WHEN "sku" GLOB \'AF-TIE-[0-9]*\' THEN CAST(SUBSTR("sku", 8) AS INTEGER) ELSE 0 END DESC, "createdAt" DESC';
   const count = await first<{ total: number }>(db, `SELECT COUNT(*) AS total FROM "Product" WHERE ${filter}`, ...values);
   const products = await all<ProductRow>(db, `SELECT * FROM "Product" WHERE ${filter} ORDER BY ${order} LIMIT ? OFFSET ?`, ...values, q.limit, (q.page - 1) * q.limit);
   return json({ products: await withImages(db, products), total: count?.total || 0, page: q.page, pages: Math.ceil((count?.total || 0) / q.limit) });

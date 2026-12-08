@@ -39,6 +39,15 @@ html {
 .home-editorial { max-width: 1000px; margin: 38px auto; padding: clamp(22px, 5vw, 48px); }
 .home-editorial h2 { font: 700 clamp(28px, 4vw, 42px) var(--condensed); }
 .home-editorial p { max-width: 75ch; font-size: 15px; line-height: 1.75; }
+.occasion-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.occasion-chips button { min-height: 44px; border: 1px solid var(--line); border-radius: 22px; padding: 8px 18px; background: var(--cream); color: var(--ink); }
+.occasion-chips button.active { background: var(--forest); color: white; border-color: var(--forest); }
+.shop-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 16px; margin: 12px 0 22px; background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.shop-filters label { display: grid; gap: 5px; min-width: 150px; font-size: 12px; font-weight: 700; }
+.shop-filters select { min-height: 44px; padding: 8px; background: white; color: #201e19; border: 1px solid var(--line); border-radius: 5px; }
+.shop-filters .shop-stock-toggle { display: flex; align-items: center; min-height: 44px; }
+.shop-filters input[type='checkbox'] { width: 20px; height: 20px; }
+.shop-filters-head, .mobile-filter-button, .mobile-show-ties { display: none; }
 @media (max-width: 640px) {
   .home-intro { min-height: min(540px, calc(100svh - 96px)); display: flex; align-items: flex-end; background: linear-gradient(180deg, rgba(12,39,32,.1) 8%, rgba(12,39,32,.9) 100%), url('/images/hero.webp') 55% 42% / cover; color: white; }
   .home-intro-inner { width: 100%; padding: 34px 20px 38px; text-align: left; }
@@ -48,6 +57,15 @@ html {
   .home-trust { gap: 5px 12px; font-size: 11px; }
   .home-trust span + span::before { margin-right: 12px; }
   .home-editorial { margin: 18px 12px; }
+  .occasion-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
+  .occasion-chips button { flex: none; }
+  .mobile-filter-button { display: inline-flex; min-height: 44px; }
+  .shop-filters { position: fixed; z-index: 1100; inset: auto 0 0; max-height: 85svh; overflow-y: auto; display: none; flex-direction: column; align-items: stretch; padding: 20px; margin: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -20px 80px #0006; }
+  .shop-filters.open { display: flex; }
+  .shop-filters-head { display: flex; justify-content: space-between; align-items: center; }
+  .shop-filters-head button { min-height: 44px; }
+  .shop-filters label { font-size: 16px; }
+  .mobile-show-ties { display: inline-flex; justify-content: center; min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .home-marquee > div { animation: none; } }
 body {
