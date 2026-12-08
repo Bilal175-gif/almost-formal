@@ -45,6 +45,8 @@ export type Product = {
   category: string;
   featured: boolean;
   archived: boolean;
+  createdAt?: string;
+  updatedAt?: string;
   images: { id: string; url: string; alt: string; position: number }[];
 };
 export const money = (minor: number) =>

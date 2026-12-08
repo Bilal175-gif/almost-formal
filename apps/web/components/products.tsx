@@ -58,6 +58,8 @@ export function ProductCard({
             <Heart size={21} fill={wished ? "currentColor" : "none"} />
           </button>
           {p.stock === 0 && <span className="sold-label">Sold</span>}
+          {p.stock === 1 && <span className="stock-label">Only 1</span>}
+          {p.discountPercent > 0 && <span className="discount-label">{p.discountPercent}% OFF</span>}
           <button
             className="quick-view"
             onClick={() => setQuick(true)}
@@ -76,7 +78,7 @@ export function ProductCard({
               onClick={() => s.add(p)}
               disabled={!p.stock}
             >
-              <Plus size={20} />
+              {p.stock ? "Add to Bag" : "Sold"}
             </button>
           </div>
         </div>
@@ -222,7 +224,6 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
     page: String(page),
     limit: wishlist ? "100" : "16",
   });
-  if (!wishlist) query.set("inStock", "true");
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["products", query.toString()],
     queryFn: () => api<ProductList>(`/products?${query}`),

@@ -9,7 +9,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let posts: { slug: string; updatedAt: string }[] = [];
   try { const response = await serverApi("/blog"); if (response.ok) posts = await response.json(); } catch {}
   const first = await catalog(1, 100);
-  const available = await catalog(1, 16, true);
   const products = [...(first?.products || [])];
   if (first && first.pages > 1) {
     for (let page = 2; page <= first.pages; page++) {
@@ -18,9 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
   return [
-    ...staticPaths.map((path) => ({ url: `${host}${path}` })),
-    ...Array.from({ length: Math.max(0, (available?.pages || 1) - 1) }, (_, index) => ({ url: `${host}/shop?page=${index + 2}` })),
-    ...products.map((p) => ({ url: `${host}/product/${p.slug}` })),
+    ...staticPaths.map((path) => ({ url: `${host}${path}`, lastModified: new Date("2026-12-09") })),
+    ...products.map((p) => ({ url: `${host}/product/${p.slug}`, lastModified: p.updatedAt || p.createdAt || new Date("2026-12-09") })),
     ...posts.map((p) => ({ url: `${host}/blog/${p.slug}`, lastModified: p.updatedAt })),
   ];
 }

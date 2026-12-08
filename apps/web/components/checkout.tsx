@@ -79,6 +79,9 @@ export function Checkout() {
     (n, i) => n + salePrice(i.product) * i.quantity,
     0,
   );
+  const shipping = s.items.reduce((count, item) => count + item.quantity, 0) >= 2
+    ? 0
+    : settings?.shipping;
   async function placeOrder() {
     if (!address || !settings || busy) return;
     setBusy(true);
@@ -371,7 +374,7 @@ export function Checkout() {
               </button>
               <p className="subtle">
                 Standard delivery ·{" "}
-                {settings ? money(settings.shipping) : "Loading…"}
+                {shipping !== undefined ? money(shipping) : "Loading…"}
                 <br />
                 Dispatch timing will be confirmed by the store. See our{" "}
                 <Link className="text-link" href="/shipping-policy">
@@ -380,7 +383,7 @@ export function Checkout() {
                 .
               </p>
               <p className="subtle">
-                Total · {settings ? money(subtotal + settings.shipping) : ""}. {paymentMethod === "manual_online" ? "Place your order, then use the WhatsApp button on the confirmation page. This checkout does not collect payment." : "Pay cash when your order is delivered."}
+                Total · {shipping !== undefined ? money(subtotal + shipping) : ""}. {paymentMethod === "manual_online" ? "Place your order, then use the WhatsApp button on the confirmation page. This checkout does not collect payment." : "Pay cash when your order is delivered."}
               </p>
               {settings && !settings.codEnabled && paymentMethod === "cod" && (
                 <ErrorBox message="Cash on delivery is currently unavailable. Please contact the store." />
@@ -441,12 +444,12 @@ export function Checkout() {
             </div>
             <div>
               <span>Delivery</span>
-              <span>{settings ? money(settings.shipping) : "Loading…"}</span>
+              <span>{shipping !== undefined ? money(shipping) : "Loading…"}</span>
             </div>
           </div>
           <div className="summary-total">
             <span>Total</span>
-            <span>{settings ? money(subtotal + settings.shipping) : "…"}</span>
+            <span>{shipping !== undefined ? money(subtotal + shipping) : "…"}</span>
           </div>
           <p className="tiny center">
             One-of-one pieces. Reserved after order confirmation.

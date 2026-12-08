@@ -825,6 +825,12 @@ textarea {
   background: #f9f1de;
   transition: transform 0.12s ease-out;
 }
+.product-card.sold .product-image img { filter: grayscale(1); opacity: .62; }
+.stock-label, .discount-label { position: absolute; left: 9px; padding: 4px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; background: var(--forest); color: white; }
+.stock-label { bottom: 9px; }
+.discount-label { top: 9px; background: #a43d2f; }
+.product-info > div { flex-wrap: wrap; gap: 8px; }
+.product-info .add-button { width: 100%; min-height: 44px; height: auto; border-radius: 5px; font-size: 13px; font-weight: 700; }
 .product-card:hover {
   transform: translateY(-4px);
 }

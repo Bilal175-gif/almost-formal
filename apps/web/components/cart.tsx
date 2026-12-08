@@ -16,6 +16,7 @@ export function CartContents({ drawer = false }: { drawer?: boolean }) {
     (n, i) => n + salePrice(i.product) * i.quantity,
     0,
   );
+  const tieCount = s.items.reduce((count, item) => count + item.quantity, 0);
   return (
     <div className="cart-content">
       <h2>Your Bag ({s.items.reduce((n, i) => n + i.quantity, 0)})</h2>
@@ -35,6 +36,7 @@ export function CartContents({ drawer = false }: { drawer?: boolean }) {
       ) : (
         <>
           <p className="subtle">One-of-one pieces. Just for you.</p>
+          <p className="subtle">{tieCount >= 2 ? "You’ve unlocked free delivery." : "Add 1 more tie for free delivery."}</p>
           <div className="cart-items">
             {s.items.map(({ product: p, quantity }) => (
               <div className="cart-item" key={p.id}>
@@ -99,7 +101,7 @@ export function CartContents({ drawer = false }: { drawer?: boolean }) {
             <div>
               <span>Delivery estimate</span>
               <span>
-                {settings ? money(settings.shipping) : "Calculated at checkout"}
+                {tieCount >= 2 ? "Free" : settings ? money(settings.shipping) : "Calculated at checkout"}
               </span>
             </div>
           </div>

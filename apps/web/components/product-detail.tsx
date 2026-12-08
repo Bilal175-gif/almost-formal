@@ -152,10 +152,10 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
                 </span>
               </div>
             )}
-            <div>
+            {p.material && <div>
               <Layers />
-              <span>Material: {p.material || "Unverified"}</span>
-            </div>
+              <span>Material: {p.material}</span>
+            </div>}
             <div>
               <BadgeCheck />
               <span>Condition: {p.conditionNote}</span>
@@ -207,7 +207,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial: Produc
               <summary>The little details & visible flaws</summary>
               <p>{p.flaws}</p>
               <p>
-                {p.era ? `Era: ${p.era}.` : "Era has not been verified."}
+                {p.era ? `Era: ${p.era}.` : "Curated find, inspected and photographed with care."}
               </p>
             </details>
             <details>

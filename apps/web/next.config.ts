@@ -21,6 +21,26 @@ const config: NextConfig = {
   async headers() {
     return [{ source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] }];
   },
+  async redirects() {
+    const destination = "https://almostformal.shop/:path*";
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.almostformal.shop" }],
+        destination,
+        permanent: true,
+      },
+      ...[
+        { type: "header" as const, key: "x-forwarded-proto", value: "http" },
+        { type: "header" as const, key: "cf-visitor", value: '.*"scheme":"http".*' },
+      ].map((condition) => ({
+        source: "/:path*",
+        has: [condition],
+        destination,
+        permanent: true,
+      })),
+    ];
+  },
   async rewrites() {
     return [
       {
