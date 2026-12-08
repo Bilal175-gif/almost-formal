@@ -23,6 +23,7 @@ export type Order = {
   status: string;
   subtotal: number;
   shipping: number;
+  giftWrap: number;
   total: number;
   createdAt: string;
   note: string;
@@ -50,6 +51,7 @@ export function Checkout() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "manual_online">("cod");
+  const [giftWrap, setGiftWrap] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
   const key = useRef("");
   const { data: settings, error: settingsError } = useQuery({
@@ -82,6 +84,7 @@ export function Checkout() {
   const shipping = s.items.reduce((count, item) => count + item.quantity, 0) >= 2
     ? 0
     : settings?.shipping;
+  const giftWrapAmount = giftWrap ? settings?.giftWrapPrice ?? 0 : 0;
   async function placeOrder() {
     if (!address || !settings || busy) return;
     setBusy(true);
@@ -94,6 +97,7 @@ export function Checkout() {
       })),
       note: s.note,
       paymentMethod,
+      giftWrap,
     };
     const fingerprint = JSON.stringify(base);
     let idempotencyKey = key.current;
@@ -358,6 +362,7 @@ export function Checkout() {
                 <label className="checkout-payment-option"><input type="radio" name="paymentMethod" value="cod" checked={paymentMethod === "cod"} disabled={!settings?.codEnabled} onChange={() => setPaymentMethod("cod")} /><span><strong>Cash on delivery</strong><small>Pay the courier when your order arrives.</small></span></label>
                 <label className="checkout-payment-option"><input type="radio" name="paymentMethod" value="manual_online" checked={paymentMethod === "manual_online"} onChange={() => setPaymentMethod("manual_online")} /><span><strong>Bank transfer or wallet after order</strong><small>Confirm on WhatsApp: +92 320 8893136. We’ll share payment details privately.</small></span></label>
               </fieldset>
+              <label className="check-label"><input type="checkbox" checked={giftWrap} onChange={(event) => setGiftWrap(event.target.checked)} /> Gift packaging {settings ? `(+${money(settings.giftWrapPrice)})` : ""}</label>
               <p>
                 <strong>{address?.name}</strong>
                 <br />
@@ -383,7 +388,7 @@ export function Checkout() {
                 .
               </p>
               <p className="subtle">
-                Total · {shipping !== undefined ? money(subtotal + shipping) : ""}. {paymentMethod === "manual_online" ? "Place your order, then use the WhatsApp button on the confirmation page. This checkout does not collect payment." : "Pay cash when your order is delivered."}
+                Total · {shipping !== undefined ? money(subtotal + shipping + giftWrapAmount) : ""}. {paymentMethod === "manual_online" ? "Place your order, then use the WhatsApp button on the confirmation page. This checkout does not collect payment." : "Pay cash when your order is delivered."}
               </p>
               {settings && !settings.codEnabled && paymentMethod === "cod" && (
                 <ErrorBox message="Cash on delivery is currently unavailable. Please contact the store." />
@@ -446,10 +451,11 @@ export function Checkout() {
               <span>Delivery</span>
               <span>{shipping !== undefined ? money(shipping) : "Loading…"}</span>
             </div>
+            {giftWrap && <div><span>Gift packaging</span><span>{money(giftWrapAmount)}</span></div>}
           </div>
           <div className="summary-total">
             <span>Total</span>
-            <span>{shipping !== undefined ? money(subtotal + shipping) : "…"}</span>
+            <span>{shipping !== undefined ? money(subtotal + shipping + giftWrapAmount) : "…"}</span>
           </div>
           <p className="tiny center">
             One-of-one pieces. Reserved after order confirmation.

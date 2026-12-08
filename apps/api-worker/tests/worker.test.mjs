@@ -16,6 +16,7 @@ const migrations = await Promise.all([
   readFile(new URL("../migrations/0004_product_discount.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0005_order_archive.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0006_tie_number_sequence.sql", import.meta.url), "utf8"),
+  readFile(new URL("../migrations/0007_gift_wrap.sql", import.meta.url), "utf8"),
 ]);
 const originalFetch = globalThis.fetch;
 const originalConsoleError = console.error;
@@ -107,7 +108,7 @@ async function drainWaitUntil() {
   await Promise.all(tasks);
 }
 
-async function createOrder(idempotencyKey = crypto.randomUUID(), paymentMethod = "cod") {
+async function createOrder(idempotencyKey = crypto.randomUUID(), paymentMethod = "cod", extras = {}) {
   return request("/api/orders", {
     method: "POST",
     body: {
@@ -123,6 +124,7 @@ async function createOrder(idempotencyKey = crypto.randomUUID(), paymentMethod =
       items: [{ productId: "product-1", quantity: 1 }],
       idempotencyKey,
       paymentMethod,
+      ...extras,
     },
   });
 }
@@ -288,6 +290,23 @@ test("checkout preserves idempotency, reserves stock once, and sends notificatio
   assert.equal(emailRequests.length, 2);
   assert.match(emailRequests[0].text, /Private tracking code/);
   assert.equal(emailRequests[1].to[0], "owner@example.test");
+});
+
+test("two ties unlock free delivery and gift packaging is saved in admin totals", async () => {
+  const response = await createOrder(crypto.randomUUID(), "cod", {
+    items: [{ productId: "product-1", quantity: 2 }],
+    giftWrap: true,
+  });
+  assert.equal(response.status, 201);
+  const order = await response.json();
+  assert.equal(order.subtotal, 258000);
+  assert.equal(order.shipping, 0);
+  assert.equal(order.giftWrap, 15000);
+  assert.equal(order.total, 273000);
+  const session = await login();
+  const adminOrders = await (await request("/api/admin/orders", { cookie: session.cookie })).json();
+  assert.equal(adminOrders[0].giftWrap, 15000);
+  assert.equal(adminOrders[0].total, 273000);
 });
 
 test("sale prices are charged and externally sold pieces cannot be ordered", async () => {

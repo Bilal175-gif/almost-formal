@@ -213,7 +213,7 @@ export async function messages(db: D1Database) {
 }
 
 export async function updateSettings(db: D1Database, input: unknown) {
-  const data = z.object({ name: z.string().min(1).max(100), email: z.union([z.email(), z.literal("")]), phone: z.string().max(30), instagram: z.union([z.url().refine((value) => ["instagram.com", "www.instagram.com"].includes(new URL(value).hostname)), z.literal("")]), shipping: z.number().int().min(0).max(1000000), codEnabled: z.boolean(), announcement: z.string().max(200) }).partial().parse(input);
+  const data = z.object({ name: z.string().min(1).max(100), email: z.union([z.email(), z.literal("")]), phone: z.string().max(30), instagram: z.union([z.url().refine((value) => ["instagram.com", "www.instagram.com"].includes(new URL(value).hostname)), z.literal("")]), shipping: z.number().int().min(0).max(1000000), giftWrapPrice: z.number().int().min(0).max(1000000), codEnabled: z.boolean(), announcement: z.string().max(200) }).partial().parse(input);
   const keys = Object.keys(data);
   if (keys.length) await run(db, `UPDATE "StoreSettings" SET ${keys.map((key) => `"${key}" = ?`).join(", ")} WHERE "id" = ?`, ...keys.map((key) => key === "codEnabled" ? Number(data.codEnabled) : data[key as keyof typeof data]), "store");
   const row = await first<Record<string, unknown>>(db, 'SELECT * FROM "StoreSettings" WHERE "id" = ?', "store");

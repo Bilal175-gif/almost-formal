@@ -44,7 +44,7 @@ export async function createOrder(
     if (previous.requestHash !== hash) throw new ApiError(409, "Checkout details changed. Please start a new checkout.");
     return json(publicOrder(await orderDetails(db, previous)), 201);
   }
-  const settings = await first<{ shipping: number; codEnabled: number }>(db, 'SELECT "shipping", "codEnabled" FROM "StoreSettings" WHERE "id" = ?', "store");
+  const settings = await first<{ shipping: number; giftWrapPrice: number; codEnabled: number }>(db, 'SELECT "shipping", "giftWrapPrice", "codEnabled" FROM "StoreSettings" WHERE "id" = ?', "store");
   if (!settings) throw new ApiError(500, "Store settings are unavailable.");
   if (data.paymentMethod === "cod" && !settings.codEnabled) throw new ApiError(400, "Cash on delivery is currently unavailable.");
   const placeholders = data.items.map(() => "?").join(",");
@@ -62,7 +62,8 @@ export async function createOrder(
   const shipping = data.items.reduce((count, item) => count + item.quantity, 0) >= 2
     ? 0
     : settings.shipping;
-  const total = subtotal + shipping;
+  const giftWrap = data.giftWrap ? settings.giftWrapPrice : 0;
+  const total = subtotal + shipping + giftWrap;
   const orderId = id();
   const addressId = id();
   const accessToken = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -70,7 +71,7 @@ export async function createOrder(
   const now = new Date().toISOString();
   const stmts = [
     statement(db, 'INSERT INTO "Address" ("id", "name", "email", "phone", "line1", "city", "state", "postalCode") VALUES (?, ?, ?, ?, ?, ?, ?, ?)', addressId, data.address.name, data.address.email, data.address.phone, data.address.line1, data.address.city, data.address.state, data.address.postalCode),
-    statement(db, 'INSERT INTO "Order" ("id", "number", "idempotencyKey", "requestHash", "accessToken", "addressId", "status", "subtotal", "shipping", "total", "note", "createdAt", "updatedAt") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', orderId, number, data.idempotencyKey, hash, accessToken, addressId, "pending", subtotal, shipping, total, data.note || "", now, now),
+    statement(db, 'INSERT INTO "Order" ("id", "number", "idempotencyKey", "requestHash", "accessToken", "addressId", "status", "subtotal", "shipping", "giftWrap", "total", "note", "createdAt", "updatedAt") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', orderId, number, data.idempotencyKey, hash, accessToken, addressId, "pending", subtotal, shipping, giftWrap, total, data.note || "", now, now),
   ];
   for (const item of data.items) {
     const product = products.find((entry) => entry.id === item.productId)!;

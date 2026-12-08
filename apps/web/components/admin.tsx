@@ -740,6 +740,7 @@ function AdminSettings({ initial, email, busy, save, testEmail }: {
         instagram: String(values.get("instagram") || ""),
         announcement: String(values.get("announcement") || ""),
         shipping: Math.round(Number(values.get("shipping")) * 100),
+        giftWrapPrice: Math.round(Number(values.get("giftWrapPrice")) * 100),
         codEnabled: values.get("codEnabled") === "on",
       });
     }}>
@@ -753,7 +754,7 @@ function AdminSettings({ initial, email, busy, save, testEmail }: {
         <label>Store announcement<input name="announcement" maxLength={200} defaultValue={initial.announcement} /></label>
       </section>
       <section className="admin-settings-card"><h3>Checkout and delivery</h3><p>Shown to customers before they place an order.</p>
-        <div className="admin-settings-grid"><label>Flat shipping charge (PKR)<input name="shipping" type="number" min={0} max={10000} step={1} required defaultValue={initial.shipping / 100} /></label></div>
+        <div className="admin-settings-grid"><label>Flat shipping charge (PKR)<input name="shipping" type="number" min={0} max={10000} step={1} required defaultValue={initial.shipping / 100} /></label><label>Gift packaging (PKR)<input name="giftWrapPrice" type="number" min={0} max={10000} step={1} required defaultValue={initial.giftWrapPrice / 100} /></label></div>
         <label className="check-label"><input type="checkbox" name="codEnabled" defaultChecked={initial.codEnabled} /> Cash on delivery available</label>
         <p className="subtle">Bank transfer or wallet after order is also available. Share payment details privately and mark the payment received before shipping.</p>
       </section>
@@ -838,6 +839,7 @@ function AdminOrder({
         {o.address.postalCode}
       </p>
       <p>{o.items.map((i) => `${tieLabel(i.sku)} · ${i.title} × ${i.quantity}`).join(" · ")}</p>
+      <p>Subtotal {money(o.subtotal)} · Delivery {money(o.shipping)}{o.giftWrap > 0 ? ` · Gift packaging ${money(o.giftWrap)}` : ""} · Total {money(o.total)}</p>
       {o.note && <p>Note: {o.note}</p>}
       <p>{o.payment?.method === "manual_online" ? "Online bank transfer or wallet" : "Cash on delivery"} · {o.payment?.status}</p>
       {o.status === "packed" && (

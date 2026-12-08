@@ -89,6 +89,7 @@ export type Settings = {
   phone: string;
   instagram: string;
   shipping: number;
+  giftWrapPrice: number;
   codEnabled: boolean;
   announcement: string;
 };
