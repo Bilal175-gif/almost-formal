@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { type Product, money, salePrice } from "../../../packages/shared";
 import type { Order } from "./checkout";
 import { ErrorBox, Modal } from "./ui";
+import { AdminReviews } from "./admin-reviews";
 type Session = { name: string; email: string; csrfToken: string };
 type Dashboard = {
   totalOrders: number;
@@ -313,6 +314,7 @@ export function Admin() {
           "Inventory",
           "Customers",
           "Messages",
+          "Reviews",
           "Blog",
           "Settings",
         ].map((t) => (
@@ -652,6 +654,7 @@ export function Admin() {
           )}
         </>
       )}
+      {tab === "Reviews" && <AdminReviews csrf={session.data?.csrfToken || ""} />}
       {tab === "Blog" && (
         <section className="editorial-admin">
           <h2>Blog articles</h2>

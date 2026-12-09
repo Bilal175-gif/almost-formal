@@ -7,6 +7,7 @@ import { uploadImage } from "./media";
 import { emailStatus, sendContactNotification, sendOrderCreated, sendOrderStatus, sendTestEmail } from "./email";
 import { adminOrders, adminProducts, createCategory, createProduct, customers, dashboard, inventory, markOnlinePaymentReceived, messages, nextTieNumber, removeProduct, setOrderArchive, updateOrderStatus, updateProduct, updateSettings, type ExecutionContextLike } from "./admin";
 import { post, posts, savePost } from "./editorial";
+import { publicReviews, submitReview, adminReviews, addAdminReview, updateAdminReview, deleteAdminReview } from "./reviews";
 
 async function limit(env: Env, request: Request, key: string, max: number, windowMs: number) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
@@ -25,6 +26,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContextLike) {
   const db = env.DB;
   if (path === "/api/health" && method === "GET") return json({ ok: true, service: "almost-formal-api", runtime: "cloudflare-worker" });
   if (path.startsWith("/api/")) await limit(env, request, "api", 180, 60_000);
+  if (path === "/api/reviews" && method === "GET") return publicReviews(db, url);
+  if (path === "/api/reviews" && method === "POST") {
+    await limit(env, request, "reviews", 3, 24 * 60 * 60_000);
+    return submitReview(db, await parseJson(request));
+  }
   if (path === "/api/products" && method === "GET") return productList(db, url);
   if (path === "/api/product-filters" && method === "GET") return productFilters(db);
   if (path === "/api/categories" && method === "GET") return categories(db);
@@ -71,6 +77,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContextLike) {
   if (path === "/api/auth/logout" && method === "POST") return logout(db, request);
   if (path.startsWith("/api/admin/")) {
     const admin = await requireAdmin(db, request, method !== "GET" && method !== "HEAD");
+    if (path === "/api/admin/reviews" && method === "GET") return adminReviews(db);
+    if (path === "/api/admin/reviews" && method === "POST") return addAdminReview(db, admin.adminId, await parseJson(request));
+    const adminReview = /^\/api\/admin\/reviews\/([^/]+)$/.exec(path);
+    if (adminReview && method === "PATCH") return updateAdminReview(db, admin.adminId, adminReview[1], await parseJson(request));
+    if (adminReview && method === "DELETE") return deleteAdminReview(db, admin.adminId, adminReview[1]);
     if (path === "/api/admin/blog" && method === "GET") return posts(db, true);
     if (path === "/api/admin/blog" && method === "POST") return savePost(db, await parseJson(request));
     const adminPost = /^\/api\/admin\/blog\/([^/]+)$/.exec(path);

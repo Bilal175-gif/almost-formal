@@ -19,6 +19,7 @@ import { Star, Smile } from "./doodles";
 import { Modal, Toast } from "./ui";
 import { CartContents } from "./cart";
 import { NavigationLoading } from "./navigation-loading";
+import { ReviewsWidget } from "./reviews";
 const links = [
   ["Shop", "/shop"],
   ["Our story", "/our-story"],
@@ -268,6 +269,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </form>
         <p>Try “striped”, “paisley” or “forest”.</p>
       </Modal>
+      <ReviewsWidget />
       <Toast />
       <NavigationLoading />
     </>

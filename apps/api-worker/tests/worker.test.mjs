@@ -17,6 +17,7 @@ const migrations = await Promise.all([
   readFile(new URL("../migrations/0005_order_archive.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0006_tie_number_sequence.sql", import.meta.url), "utf8"),
   readFile(new URL("../migrations/0007_gift_wrap.sql", import.meta.url), "utf8"),
+  readFile(new URL("../migrations/0008_reviews.sql", import.meta.url), "utf8"),
 ]);
 const originalFetch = globalThis.fetch;
 const originalConsoleError = console.error;
@@ -615,4 +616,25 @@ test("email helper calls Resend over HTTPS and provider errors are reported", as
     items: [],
     shipment: null,
   }), undefined);
+});
+
+test("reviews stay private until approval and product ratings use approved submissions only", async () => {
+  const submission = { customerName: "Ayesha Khan", city: "Lahore", rating: 5, reviewText: "The tie looked exactly as pictured and arrived ready for the event.", productSlug: "test-tie" };
+  assert.equal((await request("/api/reviews", { method: "POST", body: submission })).status, 201);
+  const privateReview = sqlite.prepare('SELECT "id", "approved" FROM "Review"').get();
+  assert.equal(privateReview.approved, 0);
+  assert.equal((await (await request("/api/reviews?productSlug=test-tie")).json()).total, 0);
+  const session = await login();
+  const adminReviews = await (await request("/api/admin/reviews", { cookie: session.cookie })).json();
+  assert.equal(adminReviews.length, 1);
+  assert.equal(adminReviews[0].customerName, "Ayesha Khan");
+  assert.equal((await request(`/api/admin/reviews/${privateReview.id}`, { method: "PATCH", cookie: session.cookie, csrfToken: session.csrfToken, body: { approved: true } })).status, 200);
+  const publicData = await (await request("/api/reviews?productSlug=test-tie")).json();
+  assert.equal(publicData.total, 1);
+  assert.equal(publicData.average, 5);
+  assert.deepEqual(publicData.distribution, [0, 0, 0, 0, 1]);
+  assert.equal((await request(`/api/admin/reviews/${privateReview.id}`, { method: "PATCH", cookie: session.cookie, csrfToken: session.csrfToken, body: { approved: false } })).status, 200);
+  assert.equal((await (await request("/api/reviews")).json()).total, 0);
+  assert.equal((await request(`/api/admin/reviews/${privateReview.id}`, { method: "DELETE", cookie: session.cookie, csrfToken: session.csrfToken })).status, 200);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM "Review"').get().count, 0);
 });

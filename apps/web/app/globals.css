@@ -25,9 +25,9 @@
 html {
   scroll-behavior: smooth;
 }
-.home-intro { position: relative; overflow: hidden; background: #e8ddc6; color: #173c32; }
-.home-intro-inner { max-width: 900px; margin: auto; padding: 48px 24px; text-align: center; }
-.home-intro h1 { max-width: 800px; margin: 12px auto; font: 700 clamp(32px, 4vw, 58px)/1.08 var(--condensed); text-wrap: balance; }
+.home-intro { position: relative; overflow: hidden; min-height: clamp(420px, 36vw, 580px); display: flex; align-items: center; background: #e8ddc6 url('/images/hero-editorial-desktop.webp') center / cover no-repeat; color: #173c32; }
+.home-intro-inner { width: min(48%, 640px); margin-left: clamp(24px, 6vw, 110px); padding: 48px 24px; text-align: left; }
+.home-intro h1 { max-width: 13ch; margin: 12px 0; font: 700 clamp(36px, 4.5vw, 66px)/1.04 var(--condensed); text-wrap: balance; }
 .home-intro p { margin: 0 auto 18px; font-size: 17px; }
 .home-intro .button { min-height: 44px; }
 .home-trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 24px; padding: 11px 16px; background: var(--forest); color: #fffaf0; font-size: 12px; text-align: center; }
@@ -56,8 +56,8 @@ html {
 .collection-page-copy { max-width: 800px; margin: 40px 0; font-size: 15px; line-height: 1.75; }
 .product-sticky-bar { display: none; }
 @media (max-width: 640px) {
-  .home-intro { min-height: min(540px, calc(100svh - 96px)); display: flex; align-items: flex-end; background: linear-gradient(180deg, rgba(12,39,32,.1) 8%, rgba(12,39,32,.9) 100%), url('/images/hero.webp') 55% 42% / cover; color: white; }
-  .home-intro-inner { width: 100%; padding: 34px 20px 38px; text-align: left; }
+  .home-intro { min-height: min(570px, calc(100svh - 96px)); display: flex; align-items: flex-start; background: linear-gradient(180deg, rgba(20,13,12,.53), rgba(20,13,12,.18) 48%, transparent 82%), url('/images/hero-editorial-mobile.webp') center 56% / cover; color: white; }
+  .home-intro-inner { width: 100%; margin: 0; padding: 32px 20px 24px; text-align: left; }
   .home-intro h1 { margin: 8px 0; font-size: clamp(30px, 8vw, 42px); max-width: 16ch; }
   .home-intro p { font-size: 15px; }
   .home-intro .button { display: inline-flex; min-height: 48px; align-items: center; }
@@ -80,6 +80,10 @@ html {
   .product-sticky-bar { position: fixed; z-index: 29; left: 0; right: 0; bottom: 68px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; align-items: center; padding: 8px 10px; background: var(--cream); color: var(--ink); border-top: 1px solid var(--line); box-shadow: 0 -4px 18px #0002; }
   .product-sticky-bar strong { font-size: 12px; white-space: nowrap; }
   .product-sticky-bar .button { min-height: 44px; padding: 8px; font-size: 11px; white-space: nowrap; }
+}
+@media (min-width: 641px) and (max-width: 1050px) {
+  .home-intro { background-image: linear-gradient(90deg, rgba(238,219,195,.84), transparent 58%), url('/images/hero-editorial-wide.webp'); background-position: center; }
+  .home-intro-inner { width: min(60%, 530px); margin-left: 2vw; }
 }
 @media (prefers-reduced-motion: reduce) { .home-marquee > div { animation: none; } }
 body {
@@ -4033,3 +4037,49 @@ html[data-theme="dark"] .whatsapp-contact { color: #082b17; }
 .admin-products-table del, .product-price del, .product-info del { opacity: .6; margin-right: 5px; }
 
 .detail-sold-label { display: inline-block; margin: 8px 0; padding: 4px 12px; background: #f5ecd9; font-weight: 700; }
+.reviews-tab { position: fixed; z-index: 60; right: 0; top: 39%; writing-mode: vertical-rl; padding: 19px 12px; border: 0; background: #1d211f; color: #fff; font: 700 17px var(--sans); box-shadow: -4px 4px 18px #0003; cursor: pointer; }
+.reviews-tab span { margin-bottom: 8px; color: var(--mustard); }
+.reviews-dialog { width: min(1120px, calc(100vw - 28px)); padding: clamp(22px, 4vw, 42px); background: var(--cream); }
+.reviews-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-right: 35px; margin-bottom: 28px; }
+.reviews-head h2 { font: 700 clamp(30px, 4vw, 46px)/1.1 var(--condensed); margin: 3px 0; }
+.reviews-head p { margin: 0; }
+.reviews-eyebrow { color: var(--rust); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.reviews-layout { display: grid; grid-template-columns: minmax(190px, .34fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 54px); }
+.reviews-summary { border-top: 2px solid var(--ink); padding-top: 18px; }
+.reviews-score { font: 700 70px/.9 var(--condensed); }
+.review-stars { display: inline-block; color: #e7a634; font-size: 24px; letter-spacing: 1px; white-space: nowrap; }
+.reviews-summary > p { margin: 8px 0 24px; }
+.review-bar { width: 100%; display: grid; grid-template-columns: 34px 1fr 26px; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--ink); padding: 5px 0; cursor: pointer; text-align: left; }
+.review-bar.active { font-weight: 800; }
+.review-track { height: 5px; background: #e7dbc7; }
+.review-track i { display: block; height: 100%; background: #e7a634; }
+.reviews-note { color: #756b5d; font-size: 12px; line-height: 1.5; }
+.reviews-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
+.reviews-toolbar select { min-height: 42px; padding: 8px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); }
+.review-card { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.review-card h3 { margin: 7px 0 0; font-size: 18px; }
+.review-card .review-meta { margin: 3px 0 12px; color: #74685a; font-size: 12px; }
+.review-card > p:last-of-type { max-width: 65ch; font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
+.review-card img { max-width: 180px; max-height: 180px; object-fit: cover; border-radius: 8px; }
+.reviews-empty { padding: 55px 18px; text-align: center; }
+.reviews-empty > span { color: var(--rust); font-size: 36px; }
+.reviews-empty h3 { font: 700 27px var(--condensed); margin: 8px 0; }
+.review-form-wrap { margin-top: 30px; padding: 25px; border: 1px solid var(--line); border-radius: 8px; }
+.review-form-wrap h3 { font: 700 28px var(--condensed); margin: 0 0 16px; }
+.review-form, .review-form label { display: grid; gap: 8px; }
+.review-form { gap: 18px; }
+.review-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.review-form input, .review-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 11px; background: #fffdf8; color: #201e19; font: inherit; }
+.review-form fieldset { border: 0; padding: 0; }
+.review-rating-picker button { border: 0; background: none; color: #e7a634; font-size: 32px; cursor: pointer; }
+@media (max-width: 640px) { .reviews-tab { top: 35%; padding: 12px 8px; font-size: 13px; } .reviews-dialog { max-height: 94dvh; padding: 22px 15px; } .reviews-head { align-items: start; flex-direction: column; } .reviews-layout { grid-template-columns: 1fr; } .reviews-summary { display: grid; grid-template-columns: 70px 1fr; align-items: center; column-gap: 12px; } .reviews-summary .review-stars { grid-column: 2; grid-row: 1; } .reviews-summary > p { grid-column: 2; margin: 0; } .reviews-summary .review-bar, .reviews-summary .reviews-note { grid-column: 1 / -1; } .reviews-summary .reviews-note { margin: 5px 0; } .review-form-grid { grid-template-columns: 1fr; } }
+.admin-reviews-head { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin: 20px 0; }
+.admin-reviews-head h2 { margin: 0; }
+.admin-review-form, .admin-review-card { max-width: 850px; margin: 16px 0; padding: 22px; border: 1px solid var(--line); border-radius: 8px; }
+.admin-review-form select { min-height: 44px; border: 1px solid var(--line); background: #fffdf8; }
+.admin-review-form label:has(input[type='checkbox']) { display: flex; align-items: center; }
+.admin-review-form input[type='checkbox'] { width: 20px; }
+.admin-review-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.admin-review-card p { white-space: pre-wrap; }
+.review-approved, .review-pending { display: inline-block; margin-left: 10px; padding: 3px 8px; border-radius: 20px; background: #d9eddc; color: #164b2b; font-size: 12px; }
+.review-pending { background: #f5e5bb; color: #71510b; }
