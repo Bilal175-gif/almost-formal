@@ -45,7 +45,7 @@ html {
 .collection-page-copy { max-width: 800px; margin: 40px 0; font-size: 15px; line-height: 1.75; }
 .product-sticky-bar { display: none; }
 @media (max-width: 640px) {
-  .home-intro { min-height: auto; display: flex; align-items: flex-start; background: #f5ecd9; color: #201e19; }
+  .home-intro { display: none; }
   .home-intro-inner { width: 100%; margin: 0; padding: 32px 20px 24px; text-align: left; }
   .home-intro h1 { margin: 8px 0; font-size: clamp(30px, 8vw, 42px); max-width: 16ch; }
   .home-intro p { font-size: 15px; }
@@ -4006,8 +4006,17 @@ html[data-theme="dark"] .newsletter .handwriting { color: var(--forest); }
 html[data-theme="dark"] .sticky-note { color: #201e19; }
 html[data-theme="dark"] .navigation-loading { background: #050505f0; }
 html[data-theme="dark"] .whatsapp-contact { color: #050505; }
-html[data-theme="dark"] .home-intro { background: #050505; color: var(--ink); }
+html[data-theme="dark"] .home-intro { background: #050505 url('/images/hero-editorial-desktop.webp') center / cover no-repeat; color: #173c32; }
 html[data-theme="dark"] .home-trust { background: #111111; color: #ffffff; }
+html[data-theme="dark"] .whatsapp-contact { background: #101010; color: #ffffff; }
+html[data-theme="dark"] .reviews-tab { background: #101010; color: #ffffff; }
+html[data-theme="dark"] .reviews-tab span { color: #ffffff; }
+@media (min-width: 641px) and (max-width: 1050px) {
+  html[data-theme="dark"] .home-intro { background-image: linear-gradient(90deg, rgba(5,5,5,.72), transparent 58%), url('/images/hero-editorial-wide.webp'); background-position: center; color: #ffffff; }
+}
+@media (max-width: 640px) {
+  html[data-theme="dark"] .home-intro { display: none; }
+}
 @media (max-width: 600px) {
   .header-actions > .theme-toggle { display: inline-flex; width: 34px; height: 34px; }
   html[data-theme="dark"] .bag-button { background: none; color: var(--ink); }
