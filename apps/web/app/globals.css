@@ -1274,59 +1274,24 @@ textarea {
 }
 .footer {
   border-radius: 0;
-  display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr 0.8fr;
-  gap: 30px;
-  padding: 48px 48px 24px;
-  border-top: 1px solid var(--line);
-}
-.footer .brand > span {
-  font-size: 34px;
-}
-.footer .brand > small {
-  font-size: 7px;
-}
-.footer p {
-  font-size: 12px;
-  margin-top: 19px;
-  opacity: 0.75;
-}
-.footer h3 {
-  font-size: 13px;
-  margin-bottom: 14px;
-}
-.footer > div:not(:first-child):not(:last-child) > a {
-  display: block;
-  font-size: 12px;
-  padding: 4px 0;
-}
-.footer-note {
   display: flex;
   align-items: center;
-  gap: 15px;
-  transform: rotate(-5deg);
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 48px;
+  border-top: 1px solid var(--line);
 }
-.footer-note span {
-  font-family: var(--hand);
-  font-size: 27px;
-  line-height: 1.1;
+.footer > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
-.footer-note .smile {
-  width: 60px;
-  height: 60px;
-}
+.footer-logo { width: 62px; height: 62px; object-fit: contain; }
+.footer-tagline { font-family: var(--serif); font-size: 20px; }
 .footer-bottom {
-  grid-column: 1/-1;
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-  margin-top: 12px;
   font-size: 10px;
-}
-.footer-bottom > div {
-  display: flex;
-  gap: 18px;
 }
 .collection {
   display: grid;
@@ -2916,16 +2881,8 @@ td select {
     max-width: 500px;
   }
   .footer {
-    grid-template-columns: 1fr 1fr 1fr;
     padding: 30px;
-    gap: 25px;
-  }
-  .footer-note {
-    display: none;
-  }
-  .footer-bottom {
-    flex-direction: column;
-    gap: 12px;
+    gap: 15px;
   }
   .collection {
     grid-template-columns: 1fr;
@@ -3415,39 +3372,11 @@ td select {
   .footer {
     border-top: 1px solid var(--line);
     border-radius: 0;
-    padding: 27px 21px 100px;
-    grid-template-columns: 1fr 1fr;
-    gap: 28px 20px;
-  }
-  .footer > div:first-child {
-    grid-column: 1/-1;
+    padding: 18px 21px 90px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .footer .brand > span {
-    font-size: 30px;
-  }
-  .footer .brand > small {
-    font-size: 6px;
-  }
-  .footer p {
-    font-size: 10px;
-    margin-top: 0;
-  }
-  .footer h3 {
-    font-size: 12px;
-  }
-  .footer > div:not(:first-child):not(:last-child) > a {
-    font-size: 11px;
-    padding: 5px 0;
-  }
-  .footer-bottom {
-    font-size: 9px;
-    margin-top: 0;
-  }
-  .footer-bottom > div {
-    gap: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
   .mobile-bottom {
     position: fixed;
@@ -3968,6 +3897,9 @@ html[data-theme="dark"] .bag-button,
 html[data-theme="dark"] .button,
 html[data-theme="dark"] .add-button,
 html[data-theme="dark"] .checkout-step.active span { color: #050505; }
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .button.mustard,
+html[data-theme="dark"] .add-button { background: #ffffff; border-color: #ffffff; color: #050505; }
 html[data-theme="dark"] .button.outline { border-color: var(--forest); color: var(--forest); }
 html[data-theme="dark"] .product-card,
 html[data-theme="dark"] .admin-settings-card,
@@ -4011,6 +3943,9 @@ html[data-theme="dark"] .home-trust { background: #111111; color: #ffffff; }
 html[data-theme="dark"] .whatsapp-contact { background: #101010; color: #ffffff; }
 html[data-theme="dark"] .reviews-tab { background: #101010; color: #ffffff; }
 html[data-theme="dark"] .reviews-tab span { color: #ffffff; }
+html[data-theme="dark"] .story-block { background: #111111; background-image: none; color: #f7f7f7; }
+html[data-theme="dark"] .footer { background: #050505; color: #f7f7f7; }
+html[data-theme="dark"] .footer-logo { filter: grayscale(1) brightness(0) invert(1); }
 @media (min-width: 641px) and (max-width: 1050px) {
   html[data-theme="dark"] .home-intro { background-image: linear-gradient(90deg, rgba(5,5,5,.72), transparent 58%), url('/images/hero-editorial-wide.webp'); background-position: center; color: #ffffff; }
 }

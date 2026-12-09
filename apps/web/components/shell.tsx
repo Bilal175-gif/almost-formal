@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/api";
-import { Star, Smile } from "./doodles";
+import { Star } from "./doodles";
 import { Modal, Toast } from "./ui";
 import { CartContents } from "./cart";
 import { NavigationLoading } from "./navigation-loading";
@@ -124,48 +124,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <Newsletter />
         <footer className="footer paper">
           <div>
-            <Brand />
-          </div>
-          <div>
-            <h3>The good stuff</h3>
-            <Link href="/shop">Shop the drop</Link>
-            <Link href="/shop/paisley">Paisley ties</Link>
-            <Link href="/shop/striped">Striped ties</Link>
-            <Link href="/shop/floral">Floral ties</Link>
-            <Link href="/shop/geometric">Geometric ties</Link>
-            <Link href="/shop/burgundy">Burgundy ties</Link>
-            <Link href="/shop/navy">Navy ties</Link>
-            <Link href="/shop/wedding-ties">Wedding ties</Link>
-            <Link href="/shop/office-ties">Office ties</Link>
-            <Link href="/our-story">Our story</Link>
-            <Link href="/blog">Journal</Link>
-            <Link href="/care-guide">Care guide</Link>
-          </div>
-          <div>
-            <h3>Here to help</h3>
-            <Link href="/contact">Contact</Link>
-            <Link href="/faq">FAQs</Link>
-            <Link href="/order-tracking">Track your order</Link>
-            <Link href="/shipping-policy">Shipping & delivery</Link>
-            <Link href="/returns-policy">Returns</Link>
-          </div>
-          <div className="footer-note">
-            <Smile />
-            <span>
-              Good ties.
-              <br />
-              Happier people.
-            </span>
+            <img className="footer-logo" src="/images/almost-formal-green-logo.webp" alt="Almost Formal" width={104} height={104} />
+            <span className="footer-tagline">Good ties. Happier people.</span>
           </div>
           <div className="footer-bottom">
-            <span>
-              © {new Date().getFullYear()} Almost Formal. Dress your way.
-            </span>
-            <div>
-              <Link href="/privacy-policy">Privacy</Link>
-              <Link href="/terms-and-conditions">Terms</Link>
-              <Link href="/admin">Store admin</Link>
-            </div>
+            <span>© {new Date().getFullYear()} Almost Formal. Dress your way.</span>
           </div>
         </footer>
       </div>
