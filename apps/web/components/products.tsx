@@ -204,14 +204,8 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
   const router = useRouter();
   const s = useStore();
   const [search, setSearch] = useState(params.get("search") || "");
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const sort = params.get("sort") || "newest";
   const page = Math.max(1, Number(params.get("page") || initialPage) || 1);
-  const filters = useQuery({
-    queryKey: ["product-filters"],
-    queryFn: () => api<{ colors: string[]; patterns: string[] }>("/product-filters"),
-    enabled: !wishlist,
-  });
   const searchMounted = useRef(false);
   useEffect(() => { setSearch(params.get("search") || ""); }, [params]);
   const setFilter = useCallback((key: string, value: string) => {
@@ -295,21 +289,6 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
             </select>
           </label>
         </div>
-        {!wishlist && <>
-          <div className="occasion-chips" aria-label="Shop by occasion">
-            {(["Wedding", "Office", "Gift", "Statement"] as const).map((label) => <button key={label} type="button" className={params.get("occasion") === label.toLowerCase() ? "active" : ""} onClick={() => setFilter("occasion", params.get("occasion") === label.toLowerCase() ? "" : label.toLowerCase())}>{label}</button>)}
-          </div>
-          <button className="mobile-filter-button button outline" type="button" onClick={() => setFiltersOpen(true)}>Filters {Array.from(["color", "pattern", "priceRange", "inStock"]).filter((key) => params.has(key)).length || ""}</button>
-          <div className={`shop-filters ${filtersOpen ? "open" : ""}`} role="region" aria-label="Shop filters">
-            <div className="shop-filters-head"><strong>Find your tie</strong><button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters">Close</button></div>
-            <label>Colour family<select value={params.get("color") || ""} onChange={(e) => setFilter("color", e.target.value)}><option value="">All colours</option>{filters.data?.colors.map((color) => <option key={color} value={color}>{color}</option>)}</select></label>
-            <label>Pattern<select value={params.get("pattern") || ""} onChange={(e) => setFilter("pattern", e.target.value)}><option value="">All patterns</option>{filters.data?.patterns.map((pattern) => <option key={pattern} value={pattern}>{pattern}</option>)}</select></label>
-            <label>Price<select value={params.get("priceRange") || ""} onChange={(e) => setFilter("priceRange", e.target.value)}><option value="">Any price</option><option value="under-750">Under Rs. 750</option><option value="750-1000">Rs. 750–1,000</option><option value="over-1000">Over Rs. 1,000</option></select></label>
-            <label className="shop-stock-toggle"><input type="checkbox" checked={params.get("inStock") === "true"} onChange={(e) => setFilter("inStock", e.target.checked ? "true" : "")} /> Hide sold out</label>
-            <button type="button" className="text-link" onClick={() => { setSearch(""); router.push("/shop"); }}>Clear filters</button>
-            <button type="button" className="button mobile-show-ties" onClick={() => setFiltersOpen(false)}>Show {data?.total ?? ""} ties</button>
-          </div>
-        </>}
         {isPending ? (
           <ProductSkeletons />
         ) : error ? (
