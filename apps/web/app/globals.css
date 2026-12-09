@@ -4083,3 +4083,6 @@ html[data-theme="dark"] .whatsapp-contact { color: #082b17; }
 .admin-review-card p { white-space: pre-wrap; }
 .review-approved, .review-pending { display: inline-block; margin-left: 10px; padding: 3px 8px; border-radius: 20px; background: #d9eddc; color: #164b2b; font-size: 12px; }
 .review-pending { background: #f5e5bb; color: #71510b; }
+
+.reviews-dialog { margin: auto; overflow-y: auto; }
+.reviews-score-empty { font: 700 23px/1.2 var(--condensed); }
