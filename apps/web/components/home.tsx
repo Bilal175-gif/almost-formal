@@ -197,6 +197,36 @@ export default function HomePage({ featured }: { featured?: { products: Product[
       <div className="home-marquee" aria-label="One of One, Handpicked, Never Ordinary, COD available"><div aria-hidden="true">{Array.from({ length: 4 }, (_, i) => <span key={i}>ONE OF ONE ✦ HANDPICKED ✦ NEVER ORDINARY ✦ COD AVAILABLE ✦ </span>)}</div></div>
       <MobileDiscovery />
       <Featured initial={featured} />
+      <section className="home-seo paper" aria-labelledby="home-seo-title">
+        <span className="eyebrow">SHOP BY STYLE</span>
+        <h2 id="home-seo-title">Vintage ties for men, delivered across Pakistan</h2>
+        <p>
+          Almost Formal is a Lahore-based tie brand built around one idea: no two men should
+          have to wear the same tie. Every necktie in the collection is one of one — a vintage
+          or patterned piece chosen by hand, photographed as it is, and described with an honest
+          condition grade. When a tie sells, it is gone; there is no warehouse copy waiting behind it.
+        </p>
+        <p>
+          Looking for a <Link href="/shop/wedding-ties">wedding tie</Link> for a Barat or Walima,
+          a <Link href="/shop/black-ties">black tie</Link> for a formal dress code, or a{" "}
+          <Link href="/shop/paisley">paisley tie</Link> that carries a plain suit? Start with the
+          style, then read the condition notes and measurements on the exact piece. Cash on
+          delivery is available, and orders are delivered across Pakistan.
+        </p>
+        <nav aria-label="Tie collections">
+          <Link href="/shop/paisley">Paisley Ties</Link>
+          <Link href="/shop/black-ties">Black Ties</Link>
+          <Link href="/shop/striped">Striped Ties</Link>
+          <Link href="/shop/wedding-ties">Wedding Ties</Link>
+          <Link href="/shop/office-ties">Office Ties</Link>
+          <Link href="/shop/burgundy">Burgundy &amp; Maroon Ties</Link>
+          <Link href="/shop/navy">Navy Ties</Link>
+          <Link href="/shop/floral">Floral Ties</Link>
+          <Link href="/shop/geometric">Geometric Ties</Link>
+          <Link href="/shop/novelty-ties">Novelty Ties</Link>
+          <Link href="/shop">All Men&apos;s Ties in Pakistan</Link>
+        </nav>
+      </section>
       <StoryBlock />
       <div className="bottom-collage">
         <div className="not-overdressed sticky-note">

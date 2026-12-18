@@ -127,6 +127,32 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <img className="footer-logo" src="/images/almost-formal-green-logo.webp" alt="Almost Formal" width={104} height={104} />
             <span className="footer-tagline">Good ties. Happier people.</span>
           </div>
+          <nav className="footer-links" aria-label="Footer">
+            <div>
+              <strong>Shop ties</strong>
+              <Link href="/shop">All men&apos;s ties</Link>
+              <Link href="/shop/paisley">Paisley ties</Link>
+              <Link href="/shop/black-ties">Black ties</Link>
+              <Link href="/shop/wedding-ties">Wedding ties</Link>
+              <Link href="/shop/office-ties">Office ties</Link>
+              <Link href="/shop/burgundy">Burgundy &amp; maroon ties</Link>
+            </div>
+            <div>
+              <strong>Help</strong>
+              <Link href="/faq">FAQs</Link>
+              <Link href="/shipping-policy">Shipping policy</Link>
+              <Link href="/returns-policy">Returns &amp; exchanges</Link>
+              <Link href="/care-guide">Tie care guide</Link>
+              <Link href="/order-tracking">Track your order</Link>
+            </div>
+            <div>
+              <strong>Almost Formal</strong>
+              <Link href="/our-story">Our story</Link>
+              <Link href="/blog">Tie style guides</Link>
+              <Link href="/contact">Contact</Link>
+              <a href="https://www.instagram.com/almost.formal/" target="_blank" rel="noreferrer">Instagram</a>
+            </div>
+          </nav>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Almost Formal. Dress your way.</span>
           </div>

@@ -4011,3 +4011,14 @@ html[data-theme="dark"] .footer-logo { filter: grayscale(1) brightness(0) invert
 
 .reviews-dialog { margin: auto; overflow-y: auto; }
 .reviews-score-empty { font: 700 23px/1.2 var(--condensed); }
+
+/* SEO internal-link blocks (18 Dec 2026) */
+.footer-links { display: flex; flex-wrap: wrap; gap: 2rem 4rem; padding: 1.5rem 0; }
+.footer-links > div { display: flex; flex-direction: column; gap: 0.45rem; }
+.footer-links strong { margin-bottom: 0.25rem; }
+.footer-links a { text-decoration: none; opacity: 0.85; }
+.footer-links a:hover { opacity: 1; text-decoration: underline; }
+.home-seo { padding: 2.5rem clamp(1.25rem, 6vw, 5rem); }
+.home-seo p { max-width: 72ch; line-height: 1.65; }
+.home-seo nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.25rem; }
+.home-seo nav a { font-weight: 600; }

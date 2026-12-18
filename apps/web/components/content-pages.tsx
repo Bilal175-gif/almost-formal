@@ -9,6 +9,7 @@ import { useStore } from "@/lib/store";
 import { Smile } from "./doodles";
 import { ErrorBox } from "./ui";
 import type { Order } from "./checkout";
+import { faqQuestions } from "@/lib/faq";
 export const infoPages: Record<
   string,
   {
@@ -39,7 +40,7 @@ export const infoPages: Record<
     ],
   },
   "care-guide": {
-    title: "Keep the story going.",
+    title: "How to Care for a Necktie",
     eyebrow: "THE CARE GUIDE",
     intro:
       "A little care goes a long way. Delicate fabrics deserve a gentle touch, especially when their fiber content is unknown.",
@@ -63,7 +64,7 @@ export const infoPages: Record<
     ],
   },
   "shipping-policy": {
-    title: "A Little Journey to Your Door",
+    title: "Shipping & Delivery Across Pakistan",
     eyebrow: "SHIPPING & DELIVERY",
     intro: "Every Almost Formal tie is packed by hand in Lahore and sent across Pakistan. Last updated: 25 November 2026.",
     sections: [
@@ -167,7 +168,7 @@ export function Contact() {
       <div className="contact-layout">
         <div>
           <span className="eyebrow">GOOD CONVERSATIONS START HERE.</span>
-          <h1>Say hello.</h1>
+          <h1>Contact Almost Formal — Vintage Ties Pakistan</h1>
           <p>
             A question about a find? A story to share? We’d love to hear it.
           </p>
@@ -257,37 +258,12 @@ export function Contact() {
   );
 }
 export function FAQ() {
-  const questions = [
-    [
-      "Are the pieces really one of one?",
-      "Each listed find has one unit available. Availability is checked again when you place an order. Once a piece sells, its listing is marked as sold out.",
-    ],
-    [
-      "How do I know the condition?",
-      "Each product page includes a condition grade, a description of wear and any recorded flaws. Review the listing photos and ask us if you need another detail before ordering.",
-    ],
-    [
-      "Which payment methods are available?",
-      "Cash on delivery and bank transfer or wallet after order are available. Choose your method at checkout. For bank transfer or wallet payment, contact our business WhatsApp at +92 320 8893136 after placing the order to confirm it and receive payment details privately. The website does not collect your payment.",
-    ],
-    [
-      "How do I track an order?",
-      "Keep your order number and private access code from the confirmation page. Enter them on the order tracking page to view status and shipping details.",
-    ],
-    [
-      "Can I return a find?",
-      "Yes, under our returns policy. Contact us within three days of delivery if the tie is wrong, damaged in transit or has an unlisted flaw. If you change your mind, you may request an exchange or store credit within three days if the tie is unworn and meets the policy conditions. Read the full returns policy before sending anything back.",
-    ],
-    [
-      "How should I care for my tie?",
-      "Check the care label and seek professional advice for unverified or delicate fabrics. Our care guide covers gentle storage and handling.",
-    ],
-  ];
+  const questions = faqQuestions;
   return (
     <section className="content-page paper">
       <article className="editorial">
         <span className="eyebrow">A FEW GOOD ANSWERS.</span>
-        <h1>Curious? Good.</h1>
+        <h1>Necktie FAQs — Ordering, COD &amp; Returns in Pakistan</h1>
         {questions.map(([q, a]) => (
           <details key={q}>
             <summary>{q}</summary>
