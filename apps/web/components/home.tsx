@@ -227,6 +227,20 @@ export default function HomePage({ featured }: { featured?: { products: Product[
           <Link href="/shop">All Men&apos;s Ties in Pakistan</Link>
         </nav>
       </section>
+      <section className="home-seo paper" aria-labelledby="home-faq-title">
+        <span className="eyebrow">COMMON QUESTIONS</span>
+        <h2 id="home-faq-title">Buying vintage ties in Pakistan — quick answers</h2>
+        <h3>Where can I buy vintage ties in Pakistan?</h3>
+        <p>At Almost Formal (almostformal.shop), a Lahore-based tie brand. Every tie is one of one — a single vintage or patterned piece — with cash on delivery and delivery across Pakistan.</p>
+        <h3>How much does a tie cost at Almost Formal?</h3>
+        <p>Each tie is priced individually by its condition and design; the current collection ranges from about Rs 400 to Rs 1,600, with most pieces between Rs 600 and Rs 1,200. The exact price and delivery charge are shown before you order.</p>
+        <h3>Does Almost Formal offer cash on delivery?</h3>
+        <p>Yes. Cash on delivery is available across Pakistan, and bank transfer or mobile wallet payment is available after order confirmation on WhatsApp (+92 320 8893136).</p>
+        <h3>What does one of one mean?</h3>
+        <p>Each listed tie exists as a single piece. Once it sells, it is gone and cannot be restocked identically — sold ties stay visible with a Sold label.</p>
+        <h3>Which tie should I wear to a wedding in Pakistan?</h3>
+        <p>For a Barat or Walima, paisley and floral ties in burgundy, navy or deep green work with most suits. Browse the <Link href="/shop/wedding-ties">wedding ties collection</Link> and match the tie to your shirt first, then your jacket.</p>
+      </section>
       <StoryBlock />
       <div className="bottom-collage">
         <div className="not-overdressed sticky-note">

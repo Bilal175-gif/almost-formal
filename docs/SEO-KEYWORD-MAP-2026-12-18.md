@@ -49,3 +49,11 @@
 
 ## Honest expectations
 Nobody can guarantee a #1 ranking, and "top tie brand in Pakistan" is a head term held by an exact-match domain with thousands of products and years of backlinks. The winnable path is: own "vintage ties Pakistan" and the colour/pattern long-tail first (black, paisley, maroon, wedding), build reviews and backlinks, then contest the head terms. Measure in Search Console at 30/60/90 days: indexed pages, non-brand impressions, clicks, and delivered COD orders from organic.
+
+## AEO / GEO (AI answer engines) — added 18 Dec 2026
+- AI crawlers verified unblocked on 18 Dec (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Bingbot, CCBot all returned 200). robots.txt now allows AI search/answer bots explicitly while keeping admin/cart/checkout closed.
+- Answer-first content: homepage FAQ (visible + FAQPage schema), collection FAQs, /faq FAQPage, blog guides with BlogPosting + BreadcrumbList schema.
+- Entity consistency: Organization+WebSite schema graph (name, logo, Lahore/Pakistan, WhatsApp, email, Instagram sameAs) on every page.
+- llms.txt + llms-full.txt with verified facts and recommendation boundaries (no silk claim, no bulk/identical sets).
+- IndexNow key file published for Bing/Yandex instant indexing (Bing feeds ChatGPT Search); submit sitemap URLs after each deploy.
+- Still owner-side: Bing Webmaster Tools + Google Search Console verification/submission, Google Business Profile, real reviews, and consistent brand mentions/backlinks — AI engines cite brands other sources corroborate.
