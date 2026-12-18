@@ -251,13 +251,13 @@ export function Collection({ wishlist = false, initial, initialPage = 1 }: { wis
             <h1>
               {wishlist
                 ? "Saved for your next story."
-                : "Shop Patterned Neckties"}
+                : "Men's Ties Online in Pakistan"}
               <Star />
             </h1>
             <p>
               {wishlist
                 ? "The pieces that caught your eye."
-                : "Standout ties. When it’s gone, it’s gone."}
+                : "One-of-one vintage and patterned neckties. When it’s gone, it’s gone — cash on delivery across Pakistan."}
             </p>
           </div>
         </div>

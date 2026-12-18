@@ -18,12 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
   return [
-    ...staticPaths.map((path) => ({ url: `${host}${path}`, lastModified: new Date("2026-12-09") })),
+    ...staticPaths.map((path) => ({ url: `${host}${path}`, lastModified: new Date("2026-12-18") })),
     ...Object.entries(collections).map(([slug, collection]) => {
       const latest = products.filter(collection.matches).map((product) => product.updatedAt || product.createdAt).filter(Boolean).sort().at(-1);
-      return { url: `${host}/shop/${slug}`, lastModified: latest || new Date("2026-12-09") };
+      return { url: `${host}/shop/${slug}`, lastModified: latest || new Date("2026-12-18") };
     }),
-    ...products.map((p) => ({ url: `${host}/product/${p.slug}`, lastModified: p.updatedAt || p.createdAt || new Date("2026-12-09") })),
+    ...products.map((p) => ({ url: `${host}/product/${p.slug}`, lastModified: p.updatedAt || p.createdAt || new Date("2026-12-18") })),
     ...posts.map((p) => ({ url: `${host}/blog/${p.slug}`, lastModified: p.updatedAt })),
   ];
 }
